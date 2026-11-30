@@ -6,13 +6,26 @@ import { GameRoom } from "./game-room";
 export { GameRoom, ExplosiveChessMcp };
 
 /**
- * Route WebSocket upgrades to a Durable Object named `gameSlug:code`.
- * `/ws/<code>` without a game prefix is rejected.
+ * Route WebSocket upgrades and HTTP room fallback to a Durable Object named
+ * `gameSlug:code`. `/ws/<code>` or `/room/<code>` without a game prefix is rejected.
  */
 function wsPathSegment(pathname: string): string | undefined {
   if (pathname === "/ws" || pathname === "/ws/") return "";
   const match = pathname.match(/^\/ws\/([^/]+)$/);
   return match ? match[1] : undefined;
+}
+
+function roomPathSegment(pathname: string): string | undefined {
+  if (pathname === "/room" || pathname === "/room/") return "";
+  const match = pathname.match(/^\/room\/([^/]+)$/);
+  return match ? match[1] : undefined;
+}
+
+function stubForRoom(env: Env, roomId: string, request: Request, pathname: string): Promise<Response> {
+  const canonical = new URL(request.url);
+  canonical.pathname = `${pathname}/${encodeURIComponent(roomId)}`;
+  const stub = env.GAME_ROOM.getByName(roomId);
+  return stub.fetch(new Request(canonical, request));
 }
 
 export default {
@@ -42,17 +55,16 @@ export default {
       );
     }
 
-    const segment = wsPathSegment(url.pathname);
+    const wsSegment = wsPathSegment(url.pathname);
 
-    if (segment !== undefined) {
-      const parsed = parseRoomId(segment);
+    if (wsSegment !== undefined) {
+      const parsed = parseRoomId(wsSegment);
       if (!parsed) {
         return Response.json(
           { error: "Room id must be game:code. Upgrade at /ws/:roomId" },
           { status: 400 },
         );
       }
-      const roomId = parsed.roomId;
 
       const upgrade = request.headers.get("Upgrade");
       if (!upgrade || upgrade.toLowerCase() !== "websocket") {
@@ -62,11 +74,22 @@ export default {
         return new Response("Expected GET", { status: 400 });
       }
 
-      // Rewrite path so the DO sees the canonical namespaced id.
-      const canonical = new URL(request.url);
-      canonical.pathname = `/ws/${encodeURIComponent(roomId)}`;
-      const stub = env.GAME_ROOM.getByName(roomId);
-      return stub.fetch(new Request(canonical, request));
+      return stubForRoom(env, parsed.roomId, request, "/ws");
+    }
+
+    const roomSegment = roomPathSegment(url.pathname);
+    if (roomSegment !== undefined) {
+      const parsed = parseRoomId(roomSegment);
+      if (!parsed) {
+        return Response.json(
+          { error: "Room id must be game:code. POST/GET /room/:roomId" },
+          { status: 400 },
+        );
+      }
+      if (request.method !== "GET" && request.method !== "POST") {
+        return new Response("Expected GET or POST", { status: 405 });
+      }
+      return stubForRoom(env, parsed.roomId, request, "/room");
     }
 
     return new Response(null, { status: 404 });

@@ -16,7 +16,7 @@ import {
   type Rules,
 } from "../../../shared/gomoku/engine";
 import { isSeatedSeat, normalizePlayerKind, type Seat } from "../../../shared/multiplayer";
-import type { GameRoomAdapter, RoomHost } from "../../multiplayer/adapter";
+import type { GameRoomAdapter, RoomHost, RoomSocket } from "../../multiplayer/adapter";
 import type { PlayerRecord } from "../../multiplayer/types";
 
 type RoomConfig = {
@@ -203,7 +203,7 @@ export function createGomokuAdapter(host: RoomHost): GameRoomAdapter {
     },
   };
 
-  function handleMove(ws: WebSocket, payload: Record<string, unknown>) {
+  function handleMove(ws: RoomSocket, payload: Record<string, unknown>) {
     const session = host.requireJoined(ws);
     if (!session) return;
     const player = host.players.get(session.playerId);
@@ -266,7 +266,7 @@ export function createGomokuAdapter(host: RoomHost): GameRoomAdapter {
     void host.persist();
   }
 
-  function handleSurrender(ws: WebSocket) {
+  function handleSurrender(ws: RoomSocket) {
     const session = host.requireJoined(ws);
     if (!session) return;
     const player = host.players.get(session.playerId);
@@ -293,7 +293,7 @@ export function createGomokuAdapter(host: RoomHost): GameRoomAdapter {
     void host.persist();
   }
 
-  function handleRematch(ws: WebSocket) {
+  function handleRematch(ws: RoomSocket) {
     const session = host.requireJoined(ws);
     if (!session) return;
     if (host.phase !== "over") {
@@ -324,7 +324,7 @@ export function createGomokuAdapter(host: RoomHost): GameRoomAdapter {
     void host.persist();
   }
 
-  function handleUndoRequest(ws: WebSocket) {
+  function handleUndoRequest(ws: RoomSocket) {
     const session = host.requireJoined(ws);
     if (!session) return;
     const player = host.players.get(session.playerId);
@@ -358,7 +358,7 @@ export function createGomokuAdapter(host: RoomHost): GameRoomAdapter {
     void host.persist();
   }
 
-  function handleUndoRespond(ws: WebSocket, payload: Record<string, unknown>) {
+  function handleUndoRespond(ws: RoomSocket, payload: Record<string, unknown>) {
     const session = host.requireJoined(ws);
     if (!session) return;
     const player = host.players.get(session.playerId);

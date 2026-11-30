@@ -23,7 +23,7 @@ import {
 } from "../../../shared/explosive-chess/observe";
 import { clampExplosionDelay } from "../../../shared/explosive-chess/config";
 import { isSeatedSeat, normalizePlayerKind, type Seat } from "../../../shared/multiplayer";
-import type { GameRoomAdapter, RoomHost } from "../../multiplayer/adapter";
+import type { GameRoomAdapter, RoomHost, RoomSocket } from "../../multiplayer/adapter";
 import type { PlayerRecord } from "../../multiplayer/types";
 
 type HostColor = "red" | "blue";
@@ -265,7 +265,7 @@ export function createExplosiveChessAdapter(host: RoomHost): GameRoomAdapter {
     },
   };
 
-  function handleAct(ws: WebSocket, payload: Record<string, unknown>) {
+  function handleAct(ws: RoomSocket, payload: Record<string, unknown>) {
     const action = actionRecord(payload);
     if (action.type === "move") {
       handleMove(ws, action);
@@ -278,7 +278,7 @@ export function createExplosiveChessAdapter(host: RoomHost): GameRoomAdapter {
     host.send(ws, "error", { message: "Unknown action" });
   }
 
-  function handleObserve(ws: WebSocket) {
+  function handleObserve(ws: RoomSocket) {
     const session = host.requireJoined(ws);
     if (!session) return;
     const player = host.players.get(session.playerId);
@@ -289,7 +289,7 @@ export function createExplosiveChessAdapter(host: RoomHost): GameRoomAdapter {
     host.send(ws, "observation", { observation: observationFor(player) });
   }
 
-  function handleMove(ws: WebSocket, payload: Record<string, unknown>) {
+  function handleMove(ws: RoomSocket, payload: Record<string, unknown>) {
     const session = host.requireJoined(ws);
     if (!session) return;
     const player = host.players.get(session.playerId);
@@ -353,7 +353,7 @@ export function createExplosiveChessAdapter(host: RoomHost): GameRoomAdapter {
     void host.persist();
   }
 
-  function handleSurrender(ws: WebSocket) {
+  function handleSurrender(ws: RoomSocket) {
     const session = host.requireJoined(ws);
     if (!session) return;
     const player = host.players.get(session.playerId);
@@ -386,7 +386,7 @@ export function createExplosiveChessAdapter(host: RoomHost): GameRoomAdapter {
     void host.persist();
   }
 
-  function handleRematch(ws: WebSocket) {
+  function handleRematch(ws: RoomSocket) {
     const session = host.requireJoined(ws);
     if (!session) return;
     if (host.phase !== "over") {
@@ -477,7 +477,7 @@ export function createExplosiveChessAdapter(host: RoomHost): GameRoomAdapter {
     };
   }
 
-  function notifyOpponents(ws: WebSocket, player: PlayerRecord, reclaimed: boolean): void {
+  function notifyOpponents(ws: RoomSocket, player: PlayerRecord, reclaimed: boolean): void {
     if (!isSeatedSeat(player.seat)) return;
     const body = {
       playerId: player.playerId,
