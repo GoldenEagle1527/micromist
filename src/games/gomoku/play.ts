@@ -1065,7 +1065,9 @@ class GomokuSession implements GameSession {
     this.client = client;
     client.connect(code, {
       onOpen: () => {
+        this.peerHint = "";
         client.join({ playerId });
+        this.emit();
       },
       onWelcome: (payload) => {
         this.you = { playerId: payload.playerId, seat: payload.seat };
@@ -1158,6 +1160,11 @@ class GomokuSession implements GameSession {
       },
       onRoomClosed: () => {
         this.roomClosed = true;
+        this.emit();
+      },
+      onClose: () => {
+        if (this.roomClosed) return;
+        this.peerHint = dict(this.ctx.locale).reconnecting;
         this.emit();
       },
     });
