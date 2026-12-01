@@ -13,7 +13,16 @@
     // is explicit if you inspect or deploy the built config.
     "directory": "./dist/client",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/ws", "/ws/*", "/agent-guide", "/agent-guide/*", "/mcp", "/mcp/*"]
+    "run_worker_first": [
+      "/ws",
+      "/ws/*",
+      "/room",
+      "/room/*",
+      "/agent-guide",
+      "/agent-guide/*",
+      "/mcp",
+      "/mcp/*"
+    ]
   },
   "durable_objects": {
     "bindings": [

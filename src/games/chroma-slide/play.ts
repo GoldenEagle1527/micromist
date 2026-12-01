@@ -632,6 +632,7 @@ class ChromaSession implements GameSession {
     this.roomClient = room;
     room.connect(code, {
       onOpen: () => {
+        this.roomError = "";
         room.join({ playerId });
         this.emit();
       },
@@ -657,6 +658,11 @@ class ChromaSession implements GameSession {
       },
       onRoomClosed: () => {
         this.roomClosed = true;
+        this.emit();
+      },
+      onClose: () => {
+        if (this.roomClosed) return;
+        this.roomError = dict(this.ctx.locale).roomReconnecting;
         this.emit();
       },
       onMessage: (type, payload) => {

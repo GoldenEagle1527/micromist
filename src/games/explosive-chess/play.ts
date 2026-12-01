@@ -144,8 +144,6 @@ class ExplosiveSession implements GameSession {
   private aiColor: PlayerColor = COLOR_BLUE;
   private client: ExplosiveOnlineClient | null = null;
   private moveTimeout: ReturnType<typeof setTimeout> | null = null;
-  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-  private reconnectAttempts = 0;
   private intentionalLeave = false;
   private configSentForRoom: string | null = null;
   private pendingConfig: string | null = null;
@@ -208,7 +206,6 @@ class ExplosiveSession implements GameSession {
 
   destroy(): void {
     this.intentionalLeave = true;
-    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     if (this.moveTimeout) clearTimeout(this.moveTimeout);
     this.client?.close();
     this.client = null;
@@ -304,7 +301,6 @@ class ExplosiveSession implements GameSession {
       return;
     }
     if (id === "reconnect") {
-      this.reconnectAttempts = 0;
       const code =
         this.roomCode || roomIdForGame(this.ctx.search.get("room") ?? "", "explosive-chess") || "";
       if (code) this.connectToRoom(code, { keepPlaying: this.phase === "play" });
@@ -927,7 +923,6 @@ class ExplosiveSession implements GameSession {
       if (mine == null || game.currentTurn !== mine) return;
       if (!this.client?.isOpen) {
         this.onlineStatus = this.ex().notConnected;
-        this.scheduleReconnect();
         this.emit();
         return;
       }
@@ -938,7 +933,6 @@ class ExplosiveSession implements GameSession {
       if (!sent) {
         this.clearMoveLock();
         this.onlineStatus = this.ex().sendFail;
-        this.scheduleReconnect();
       }
       this.emit();
       return;
@@ -1021,11 +1015,6 @@ class ExplosiveSession implements GameSession {
 
   private disconnectOnline(): void {
     this.intentionalLeave = true;
-    this.reconnectAttempts = 0;
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
-    }
     this.clearMoveLock();
     this.client?.close();
     this.client = null;
@@ -1038,38 +1027,6 @@ class ExplosiveSession implements GameSession {
     this.shareLink = "";
   }
 
-  private scheduleReconnect(): void {
-    const code = this.roomCode.trim().toLowerCase();
-    if (!code || this.intentionalLeave) return;
-    if (this.reconnectAttempts >= 8) {
-      this.onlinePhase = "idle";
-      this.onlineStatus = this.ex().reconnectFail;
-      this.tip = this.ex().disconnected;
-      this.clearMoveLock();
-      this.emit();
-      return;
-    }
-    const attempt = this.reconnectAttempts + 1;
-    this.reconnectAttempts = attempt;
-    this.onlinePhase = "reconnecting";
-    this.onlineStatus = `${this.ex().connInterrupted} (${attempt}/8)`;
-    this.tip = this.ex().connInterrupted;
-    this.clearMoveLock();
-    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
-    const delay = Math.min(1000 * attempt, 5000);
-    this.reconnectTimer = setTimeout(() => {
-      this.reconnectTimer = null;
-      if (!this.client || this.intentionalLeave) return;
-      if (!this.client.reconnect()) {
-        this.connectToRoom(code, { keepPlaying: true });
-        return;
-      }
-      this.onlineStatus = `${this.ex().reconnecting} (${attempt}/8)`;
-      this.emit();
-    }, delay);
-    this.emit();
-  }
-
   private connectToRoom(code: string, opts?: { keepPlaying?: boolean }): void {
     const trimmed = code.trim().toLowerCase();
     if (!trimmed) {
@@ -1078,12 +1035,7 @@ class ExplosiveSession implements GameSession {
       return;
     }
     this.intentionalLeave = false;
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
-    }
     if (!opts?.keepPlaying) {
-      this.reconnectAttempts = 0;
       this.client?.close();
       this.destroyBoard();
       this.phase = "menu";
@@ -1110,12 +1062,14 @@ class ExplosiveSession implements GameSession {
       client.connect(trimmed, {
         onOpen: () => {
           client.join({ playerId: getOrCreatePlayerId() });
+          if (this.onlinePhase === "reconnecting") {
+            this.onlinePhase = this.phase === "play" ? "playing" : "lobby";
+          }
           this.onlineStatus =
             opts?.keepPlaying || this.phase === "play" ? this.ex().reconnected : this.ex().connectedJoin;
           this.emit();
         },
         onWelcome: (payload) => {
-          this.reconnectAttempts = 0;
           this.onlineSeat = payload.seat;
           this.onlineRole = payload.role;
           const color = seatToPlayerColor(payload.seat);
@@ -1179,7 +1133,6 @@ class ExplosiveSession implements GameSession {
             this.onlinePhase === "over" ||
             this.onlinePhase === "lobby" ||
             this.game == null;
-          this.reconnectAttempts = 0;
           this.onlinePhase = "playing";
           this.onlineStatus = this.ex().gameStart;
           const yourColor = payload.yourColor === "red" || payload.yourColor === "blue" ? payload.yourColor : null;
@@ -1198,7 +1151,6 @@ class ExplosiveSession implements GameSession {
           });
         },
         onState: (payload) => {
-          this.reconnectAttempts = 0;
           if (this.phase !== "play") this.phase = "play";
           if (this.onlinePhase === "reconnecting" || this.onlinePhase === "connecting") {
             this.onlinePhase = payload.fullState.gameOver ? "over" : "playing";
@@ -1245,11 +1197,6 @@ class ExplosiveSession implements GameSession {
         },
         onRoomClosed: (payload) => {
           this.intentionalLeave = true;
-          this.reconnectAttempts = 0;
-          if (this.reconnectTimer) {
-            clearTimeout(this.reconnectTimer);
-            this.reconnectTimer = null;
-          }
           this.clearMoveLock();
           this.client?.close();
           this.client = null;
@@ -1275,18 +1222,9 @@ class ExplosiveSession implements GameSession {
             this.emit();
             return;
           }
-          if (
-            this.phase === "play" ||
-            this.onlinePhase === "playing" ||
-            this.onlinePhase === "over" ||
-            this.onlinePhase === "lobby" ||
-            this.onlinePhase === "reconnecting"
-          ) {
-            this.scheduleReconnect();
-            return;
-          }
-          this.onlinePhase = "idle";
-          this.onlineStatus = this.ex().connClosed;
+          this.onlinePhase = "reconnecting";
+          this.onlineStatus = this.ex().connInterrupted;
+          this.tip = this.ex().connInterrupted;
           this.clearMoveLock();
           this.emit();
         },

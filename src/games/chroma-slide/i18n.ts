@@ -46,6 +46,7 @@ export type ChromaDict = {
   roomBack: string;
   roomCode: (code: string) => string;
   roomConnecting: string;
+  roomReconnecting: string;
   roomSpectatorHint: string;
   copyLink: string;
   linkCopied: string;
@@ -138,6 +139,7 @@ export const chromaEn: ChromaDict = {
   roomBack: "Back to local play",
   roomCode: (code) => `Room ${code}`,
   roomConnecting: "Connecting…",
+  roomReconnecting: "Network drop — reconnecting…",
   roomSpectatorHint: "You are watching. Slides come from the seated player.",
   copyLink: "Copy share link",
   linkCopied: "Link copied",
@@ -208,6 +210,7 @@ export const chromaZh: ChromaDict = {
   roomBack: "返回本机游戏",
   roomCode: (code) => `房间 ${code}`,
   roomConnecting: "正在连接…",
+  roomReconnecting: "网络中断，正在重连…",
   roomSpectatorHint: "你在旁观。滑动来自已入座的那一位。",
   copyLink: "复制分享链接",
   linkCopied: "链接已复制",

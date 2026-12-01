@@ -4,22 +4,24 @@
  */
 import type { Phase, Role, Seat } from "../../shared/multiplayer";
 import type { PlaySeat } from "./seating";
-import type { PlayerRecord, SessionAttachment } from "./types";
+import type { PlayerRecord, RoomSocket, SessionAttachment } from "./types";
+
+export type { RoomSocket };
 
 /** Narrow API adapters use to talk to the room shell. */
 export type RoomHost = {
   readonly phase: Phase;
   setPhase: (phase: Phase) => void;
   readonly players: Map<string, PlayerRecord>;
-  readonly sessions: Map<WebSocket, SessionAttachment>;
+  readonly sessions: Map<RoomSocket, SessionAttachment>;
   hostId: string | null;
   readonly gameSlug: string;
   readonly roomCode: string;
-  send: (ws: WebSocket, type: string, payload: unknown) => void;
+  send: (ws: RoomSocket, type: string, payload: unknown) => void;
   broadcast: (type: string, payload: unknown) => void;
   broadcastRoom: () => void;
   seatedPlayers: (opts?: { connectedOnly?: boolean }) => PlayerRecord[];
-  requireJoined: (ws: WebSocket) => SessionAttachment | null;
+  requireJoined: (ws: RoomSocket) => SessionAttachment | null;
   refreshAttachmentSeat: (playerId: string, seat: Seat, role?: Role) => void;
   /** Persist shell + adapter blob after a mutating game action. */
   persist: () => Promise<void>;
@@ -40,30 +42,30 @@ export type GameRoomAdapter = {
   getPublicConfig: () => Record<string, unknown>;
   hostSeat: () => Seat;
   onRecycle: () => void;
-  onReclaimSync: (ws: WebSocket, player: PlayerRecord) => void;
+  onReclaimSync: (ws: RoomSocket, player: PlayerRecord) => void;
   /**
    * After the shell has attached a joined or reclaimed socket, before tryStartGame.
    * Games that speak to agents use this for join pushes. Others may omit it.
    */
   onSeated?: (
-    ws: WebSocket,
+    ws: RoomSocket,
     player: PlayerRecord,
     info: { reclaimed: boolean },
   ) => void;
   /** After the shell applies claim_seat / sit. `changed` is false when the seat was already theirs. */
   onSeatClaimed?: (
-    ws: WebSocket,
+    ws: RoomSocket,
     player: PlayerRecord,
     info: { changed: boolean },
   ) => void;
   tryStartGame: () => void;
   onSetConfig: (
-    ws: WebSocket,
+    ws: RoomSocket,
     session: SessionAttachment,
     payload: Record<string, unknown>,
   ) => boolean;
   onMessage: (
-    ws: WebSocket,
+    ws: RoomSocket,
     type: string,
     payload: Record<string, unknown>,
   ) => boolean;

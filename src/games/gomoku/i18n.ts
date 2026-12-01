@@ -60,6 +60,7 @@ export type GomokuDict = {
   roomConnecting: string;
   roomClosed: string;
   opponentLeft: string;
+  reconnecting: string;
   yourTurn: string;
   opponentTurn: string;
   resign: string;
@@ -153,6 +154,7 @@ export const gomokuZh: GomokuDict = {
   roomConnecting: "正在进入房间…",
   roomClosed: "房间已关闭。",
   opponentLeft: "对方暂时离开，可等待重连。",
+  reconnecting: "网络中断，正在重连…",
   yourTurn: "轮到你落子",
   opponentTurn: "等待对方落子",
   resign: "认输",
@@ -247,6 +249,7 @@ export const gomokuEn: GomokuDict = {
   roomConnecting: "Joining the room…",
   roomClosed: "This room has closed.",
   opponentLeft: "Your opponent left temporarily and may reconnect.",
+  reconnecting: "Network drop — reconnecting…",
   yourTurn: "Your move",
   opponentTurn: "Waiting for the other player",
   resign: "Resign",

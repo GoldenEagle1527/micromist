@@ -21,14 +21,15 @@ import type { GameRoomAdapter, RoomHost } from "./adapter";
 import { overlayLiveSockets, replacePlayersFromSnapshot } from "./presence";
 import { getGameAdapterFactory } from "./registry";
 import { decideClaim, type PlaySeat } from "./seating";
-import type { JoinResult, PersistedRoom, PlayerRecord, SessionAttachment } from "./types";
+import { HTTP_STALE_MS, HttpMailbox } from "./http-mailbox";
+import type { JoinResult, PersistedRoom, PlayerRecord, RoomSocket, SessionAttachment } from "./types";
 
 export type { PlayerRecord, SessionAttachment, JoinResult, PersistedRoom };
 
 const STORAGE_KEY = "room_v1";
 
 export class GameRoom extends DurableObject<Env> {
-  sessions: Map<WebSocket, SessionAttachment> = new Map();
+  sessions: Map<RoomSocket, SessionAttachment> = new Map();
   players: Map<string, PlayerRecord> = new Map();
   phase: Phase = "lobby";
   hostId: string | null = null;
@@ -36,6 +37,7 @@ export class GameRoom extends DurableObject<Env> {
   roomCode = "";
   private adapter: GameRoomAdapter | null = null;
   private ready: Promise<void>;
+  private httpByPlayer: Map<string, HttpMailbox> = new Map();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -65,7 +67,7 @@ export class GameRoom extends DurableObject<Env> {
   /** Live sockets win over the persisted `connected: false` flag. */
   private attachHibernatedSockets(): void {
     const open = [...this.ctx.getWebSockets()].map((socket) => ({
-      socket,
+      socket: socket as RoomSocket,
       attachment: socket.deserializeAttachment() as SessionAttachment | undefined,
     }));
     const newHostId = overlayLiveSockets(this.players, this.sessions, open);
@@ -157,14 +159,7 @@ export class GameRoom extends DurableObject<Env> {
   async fetch(request: Request): Promise<Response> {
     await this.ready;
     const url = new URL(request.url);
-    const match = url.pathname.match(/\/ws\/([^/]+)$/);
-    if (match?.[1]) {
-      const parsed = parseRoomId(match[1]);
-      if (parsed) {
-        this.gameSlug = parsed.game;
-        this.roomCode = parsed.code;
-      }
-    }
+    this.applyRoomName(url.pathname);
     this.ensureAdapter();
     if (!this.adapter) {
       return Response.json(
@@ -173,6 +168,31 @@ export class GameRoom extends DurableObject<Env> {
       );
     }
 
+    this.sweepHttpStale();
+
+    const upgrade = request.headers.get("Upgrade");
+    if (upgrade && upgrade.toLowerCase() === "websocket") {
+      return this.acceptSocket();
+    }
+
+    if (/\/room\/[^/]+$/.test(url.pathname)) {
+      return this.handleHttp(request, url);
+    }
+
+    return new Response("Expected Upgrade: websocket", { status: 426 });
+  }
+
+  private applyRoomName(pathname: string): void {
+    const match = pathname.match(/\/(?:ws|room)\/([^/]+)$/);
+    if (!match?.[1]) return;
+    const parsed = parseRoomId(match[1]);
+    if (parsed) {
+      this.gameSlug = parsed.game;
+      this.roomCode = parsed.code;
+    }
+  }
+
+  private acceptSocket(): Response {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -188,9 +208,98 @@ export class GameRoom extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: client });
   }
 
+  private async handleHttp(request: Request, url: URL): Promise<Response> {
+    if (request.method === "GET") {
+      const playerId = url.searchParams.get("playerId")?.trim() ?? "";
+      if (!playerId) {
+        return Response.json({ error: "playerId required" }, { status: 400 });
+      }
+      const box = this.httpByPlayer.get(playerId);
+      if (!box) {
+        return Response.json({ resume: true, messages: [] }, { headers: { "cache-control": "no-store" } });
+      }
+      this.touchHttp(playerId, box);
+      return Response.json(
+        { messages: box.drainParsed() },
+        { headers: { "cache-control": "no-store" } },
+      );
+    }
+
+    if (request.method !== "POST") {
+      return new Response("Expected GET or POST", { status: 405 });
+    }
+
+    let body: { type?: unknown; payload?: unknown };
+    try {
+      body = (await request.json()) as { type?: unknown; payload?: unknown };
+    } catch {
+      return Response.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+    const type = typeof body.type === "string" ? body.type : "";
+    if (!type) {
+      return Response.json({ error: "Missing type" }, { status: 400 });
+    }
+    const payload = (
+      body.payload && typeof body.payload === "object" ? body.payload : {}
+    ) as Record<string, unknown>;
+    const fromQuery = url.searchParams.get("playerId")?.trim() ?? "";
+    const fromPayload = typeof payload.playerId === "string" ? payload.playerId.trim() : "";
+    const playerId = fromPayload || fromQuery;
+    if (!playerId) {
+      return Response.json({ error: "playerId required" }, { status: 400 });
+    }
+
+    if (type !== "join" && !this.httpByPlayer.has(playerId)) {
+      return Response.json(
+        { resume: true, messages: [] },
+        { headers: { "cache-control": "no-store" } },
+      );
+    }
+
+    const box = this.ensureHttpMailbox(playerId);
+    this.handleWire(box, type, payload);
+    return Response.json(
+      { messages: box.drainParsed() },
+      { headers: { "cache-control": "no-store" } },
+    );
+  }
+
+  private ensureHttpMailbox(playerId: string): HttpMailbox {
+    let box = this.httpByPlayer.get(playerId);
+    if (!box) {
+      box = new HttpMailbox();
+      this.httpByPlayer.set(playerId, box);
+    }
+    this.touchHttp(playerId, box);
+    return box;
+  }
+
+  private touchHttp(playerId: string, box: HttpMailbox): void {
+    box.lastSeen = Date.now();
+    const player = this.players.get(playerId);
+    if (player && !player.connected) {
+      player.connected = true;
+      this.broadcastRoom();
+    }
+  }
+
+  private sweepHttpStale(): void {
+    const now = Date.now();
+    for (const [playerId, box] of [...this.httpByPlayer]) {
+      if (now - box.lastSeen <= HTTP_STALE_MS) continue;
+      if (!this.sessions.has(box) && !box.attachment?.playerId) {
+        this.httpByPlayer.delete(playerId);
+        box.close();
+        continue;
+      }
+      this.handleDisconnect(box);
+    }
+  }
+
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
     await this.ready;
     this.ensureAdapter();
+    this.sweepHttpStale();
     if (typeof message !== "string") {
       this.send(ws, "error", { message: "Expected JSON text frames" });
       return;
@@ -209,8 +318,11 @@ export class GameRoom extends DurableObject<Env> {
     const payload = (
       msg.payload && typeof msg.payload === "object" ? msg.payload : {}
     ) as Record<string, unknown>;
+    this.handleWire(ws, msg.type, payload);
+  }
 
-    if (msg.type === "join") {
+  private handleWire(ws: RoomSocket, type: string, payload: Record<string, unknown>): void {
+    if (type === "join") {
       this.handleJoin(ws, payload);
       return;
     }
@@ -218,7 +330,7 @@ export class GameRoom extends DurableObject<Env> {
       this.send(ws, "error", { message: `Unknown game: ${this.gameSlug}` });
       return;
     }
-    if (msg.type === "set_config") {
+    if (type === "set_config") {
       const session = this.requireJoined(ws);
       if (!session) return;
       if (this.phase !== "lobby") {
@@ -236,14 +348,14 @@ export class GameRoom extends DurableObject<Env> {
     }
     if (
       this.adapter.explicitSeating &&
-      (msg.type === "claim_seat" || msg.type === "sit")
+      (type === "claim_seat" || type === "sit")
     ) {
       this.handleClaimSeat(ws, payload);
       return;
     }
 
-    if (this.adapter.onMessage(ws, msg.type, payload)) return;
-    this.send(ws, "error", { message: `Unknown type: ${msg.type}` });
+    if (this.adapter.onMessage(ws, type, payload)) return;
+    this.send(ws, "error", { message: `Unknown type: ${type}` });
   }
 
   async webSocketClose(ws: WebSocket, code: number, reason: string) {
@@ -261,9 +373,14 @@ export class GameRoom extends DurableObject<Env> {
     this.handleDisconnect(ws);
   }
 
-  private handleDisconnect(ws: WebSocket) {
+  private handleDisconnect(ws: RoomSocket) {
     const session = this.sessions.get(ws);
     this.sessions.delete(ws);
+    if (ws instanceof HttpMailbox) {
+      for (const [id, box] of this.httpByPlayer) {
+        if (box === ws) this.httpByPlayer.delete(id);
+      }
+    }
 
     if (session?.playerId) {
       const stillOpen = [...this.sessions.values()].some((s) => s.playerId === session.playerId);
@@ -303,12 +420,13 @@ export class GameRoom extends DurableObject<Env> {
     for (const sock of leftover) {
       this.send(sock, "room_closed", { reason: "room_recycled" });
       try {
-        sock.close(4001, "room recycled");
+        sock.close?.(4001, "room recycled");
       } catch {
         /* ignore */
       }
     }
     this.sessions.clear();
+    this.httpByPlayer.clear();
     this.players.clear();
     this.phase = "lobby";
     this.hostId = null;
@@ -317,7 +435,7 @@ export class GameRoom extends DurableObject<Env> {
     await this.clearStorage();
   }
 
-  private handleJoin(ws: WebSocket, payload: Record<string, unknown>) {
+  private handleJoin(ws: RoomSocket, payload: Record<string, unknown>) {
     this.ensureAdapter();
     if (!this.adapter) {
       this.send(ws, "error", { message: `Unknown game: ${this.gameSlug}` });
@@ -425,7 +543,7 @@ export class GameRoom extends DurableObject<Env> {
     };
   }
 
-  private handleClaimSeat(ws: WebSocket, payload: Record<string, unknown>) {
+  private handleClaimSeat(ws: RoomSocket, payload: Record<string, unknown>) {
     const session = this.requireJoined(ws);
     if (!session) return;
     const raw = typeof payload.seat === "string" ? payload.seat.trim().toLowerCase() : "";
@@ -507,7 +625,7 @@ export class GameRoom extends DurableObject<Env> {
     return { seat: "spectator", role: "spectator" };
   }
 
-  private attach(ws: WebSocket, attachment: SessionAttachment) {
+  private attach(ws: RoomSocket, attachment: SessionAttachment) {
     ws.serializeAttachment(attachment);
     this.sessions.set(ws, attachment);
   }
@@ -522,7 +640,7 @@ export class GameRoom extends DurableObject<Env> {
     }
   }
 
-  requireJoined(ws: WebSocket): SessionAttachment | null {
+  requireJoined(ws: RoomSocket): SessionAttachment | null {
     const session = this.sessions.get(ws);
     if (!session?.playerId) {
       this.send(ws, "error", { message: "Join first" });
@@ -558,7 +676,7 @@ export class GameRoom extends DurableObject<Env> {
     };
   }
 
-  sendRoom(ws: WebSocket) {
+  sendRoom(ws: RoomSocket) {
     this.send(ws, "room", this.roomPayload());
   }
 
@@ -566,7 +684,7 @@ export class GameRoom extends DurableObject<Env> {
     this.broadcast("room", this.roomPayload());
   }
 
-  send(ws: WebSocket, type: string, payload: unknown) {
+  send(ws: RoomSocket, type: string, payload: unknown) {
     try {
       ws.send(JSON.stringify({ type, payload }));
     } catch {
@@ -585,7 +703,7 @@ export class GameRoom extends DurableObject<Env> {
     }
   }
 
-  private broadcastExcept(except: WebSocket, type: string, payload: unknown) {
+  private broadcastExcept(except: RoomSocket, type: string, payload: unknown) {
     const raw = JSON.stringify({ type, payload });
     for (const sock of this.sessions.keys()) {
       if (sock === except) continue;

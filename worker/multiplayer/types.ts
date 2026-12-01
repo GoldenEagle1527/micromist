@@ -9,6 +9,13 @@ export type SessionAttachment = {
   kind?: PlayerKind;
 };
 
+/** WebSocket or HTTP mailbox. Adapters only send JSON frames on it. */
+export type RoomSocket = {
+  send(data: string): void;
+  serializeAttachment(attachment: SessionAttachment): void;
+  close?: (code?: number, reason?: string) => void;
+};
+
 export type PlayerRecord = RoomPlayer;
 
 export type JoinResult = {

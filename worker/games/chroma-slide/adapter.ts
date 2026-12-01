@@ -16,7 +16,7 @@ import {
   type ChromaPublicState,
   type ChromaYou,
 } from "../../../shared/chroma-slide/observe";
-import type { GameRoomAdapter, RoomHost } from "../../multiplayer/adapter";
+import type { GameRoomAdapter, RoomHost, RoomSocket } from "../../multiplayer/adapter";
 import type { PlayerRecord } from "../../multiplayer/types";
 
 type RoomConfig = {
@@ -200,7 +200,7 @@ export function createChromaSlideAdapter(host: RoomHost): GameRoomAdapter {
     },
   };
 
-  function handleAct(ws: WebSocket, payload: Record<string, unknown>) {
+  function handleAct(ws: RoomSocket, payload: Record<string, unknown>) {
     const action = actionRecord(payload);
     if (action.type === "move") {
       handleMove(ws, action);
@@ -209,7 +209,7 @@ export function createChromaSlideAdapter(host: RoomHost): GameRoomAdapter {
     host.send(ws, "error", { message: "Unknown action" });
   }
 
-  function handleObserve(ws: WebSocket) {
+  function handleObserve(ws: RoomSocket) {
     const session = host.requireJoined(ws);
     if (!session) return;
     const player = host.players.get(session.playerId);
@@ -220,7 +220,7 @@ export function createChromaSlideAdapter(host: RoomHost): GameRoomAdapter {
     host.send(ws, "observation", { observation: observationFor(player) });
   }
 
-  function handleMove(ws: WebSocket, payload: Record<string, unknown>) {
+  function handleMove(ws: RoomSocket, payload: Record<string, unknown>) {
     const session = host.requireJoined(ws);
     if (!session) return;
     const player = host.players.get(session.playerId);
