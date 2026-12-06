@@ -8,6 +8,10 @@
   --tile-scale: 0.42;
 }
 
+.grid-cell.is-dark {
+  background-color: var(--grid-cell-light);
+}
+
 .grid-cell:not(.tile)::after {
   content: "";
   position: absolute;
