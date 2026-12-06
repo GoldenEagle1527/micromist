@@ -43,24 +43,6 @@
   border-color: var(--md-sys-color-primary);
 }
 
-.explosive-status .explosive-count.red {
-  color: #e53935;
-  font-weight: 600;
-}
-
-.explosive-status .explosive-count.blue {
-  color: #1e88e5;
-  font-weight: 600;
-}
-
-html[data-theme="dark"] .explosive-status .explosive-count.red {
-  color: #ef5350;
-}
-
-html[data-theme="dark"] .explosive-status .explosive-count.blue {
-  color: #42a5f5;
-}
-
 .explosive-board {
   width: min(100%, 560px);
   aspect-ratio: 1;
@@ -259,11 +241,5 @@ button.explosive-agent-invite[data-phase="fail"] {
     width: min(28rem, calc(100% - 2rem));
     margin-top: 1.25rem;
   }
-}
-
-.explosive-playing .explosive-status .row {
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  align-items: center;
 }
 

@@ -1,6 +1,7 @@
 import type { Locale } from "../i18n";
 import type { GamePlayModule, GamePreview } from "../platform/play";
 import { siteKind, type SiteKind } from "../lib/sites";
+import { preview as preview2048 } from "./2048/play-preview";
 import { preview as previewChromaSlide } from "./chroma-slide/play-preview";
 import { preview as previewExplosiveChess } from "./explosive-chess/play-preview";
 import { preview as previewGomoku } from "./gomoku/play-preview";
@@ -76,6 +77,18 @@ export const games: GameMeta[] = [
     badge: { zh: "单机", en: "Offline" },
     preview: previewChromaSlide,
     loadPlay: loadOnce(() => import("./chroma-slide/play").then((m) => m.playModule)),
+  },
+  {
+    slug: "2048",
+    mode: "single",
+    title: { zh: "2048", en: "2048" },
+    blurb: {
+      zh: "滑动合成相同数字。方向键、WASD 或手指滑动，本机单人。",
+      en: "Slide matching numbers together. Arrows, WASD, or a swipe. Local solo.",
+    },
+    badge: { zh: "单机", en: "Offline" },
+    preview: preview2048,
+    loadPlay: loadOnce(() => import("./2048/play").then((m) => m.playModule)),
   },
 ];
 

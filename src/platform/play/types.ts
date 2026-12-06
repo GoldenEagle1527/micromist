@@ -45,12 +45,6 @@ export type ParamField =
       disabled?: boolean;
     };
 
-export type HudItem = {
-  id: string;
-  label?: string;
-  value: string;
-};
-
 export type ConfirmSpec = {
   title: string;
   body: string;
@@ -220,7 +214,6 @@ export type GameSnapshot = {
   params?: {
     fields: ParamField[];
   };
-  hud?: HudItem[];
   status?: string;
   actions?: ShellAction[];
   records?: RecordsPane;
