@@ -538,16 +538,6 @@ export function GameShell({ load, preview }: GameShellProps) {
         </div>
       ) : (
         <div className="game-shell-play">
-          {snapshot.hud && snapshot.hud.length > 0 ? (
-            <div className="game-shell-hud">
-              {snapshot.hud.map((item) => (
-                <span key={item.id} className="game-shell-hud-item">
-                  {item.label ? item.label : null}
-                  <strong>{item.value}</strong>
-                </span>
-              ))}
-            </div>
-          ) : null}
           {showBoard && session ? <BoardHost session={session} active /> : null}
           <ActionsRow actions={snapshot.actions ?? []} onRun={runAction} />
         </div>

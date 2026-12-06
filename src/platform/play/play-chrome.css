@@ -116,8 +116,7 @@
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
-  min-width: 0;
-  max-width: 100%;
+  max-width: 2.4rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
