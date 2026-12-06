@@ -1,10 +1,28 @@
-/* Rounded numbered tiles. Numbers live in ::after — the grid shell has no inner HTML. */
-.grid-cell.tile {
+/* Raised numbered tiles in shallow wells. Numbers live in ::after — the grid shell has no inner HTML. */
+.grid-cell {
   --gap: max(4px, calc(var(--grid-cell-size, 32px) * 0.08));
   --round: max(4px, calc(var(--grid-cell-size, 32px) * 0.12));
+  --sy: max(2px, calc(var(--grid-cell-size, 32px) * 0.05));
   --tile-bg: #cdc1b4;
   --tile-ink: #776e65;
   --tile-scale: 0.42;
+}
+
+.grid-cell.is-dark {
+  background-color: var(--grid-cell-light);
+}
+
+.grid-cell:not(.tile)::after {
+  content: "";
+  position: absolute;
+  inset: var(--gap);
+  z-index: 1;
+  pointer-events: none;
+  border-radius: var(--round);
+  background: color-mix(in srgb, var(--grid-piece-shadow) 22%, transparent);
+  box-shadow:
+    inset 0 calc(var(--sy) * 0.7) calc(var(--sy) * 1.3) var(--grid-piece-shadow),
+    inset 0 0 0 1px color-mix(in srgb, var(--grid-piece-shadow) 22%, transparent);
 }
 
 .grid-cell.tile::after {
@@ -17,7 +35,19 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--round);
-  background: var(--tile-bg);
+  background:
+    radial-gradient(
+      ellipse 68% 52% at 30% 24%,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.08) 36%,
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tile-bg) 84%, #fff) 0%,
+      var(--tile-bg) 44%,
+      color-mix(in srgb, var(--tile-bg) 80%, #1a120c) 100%
+    );
   color: var(--tile-ink);
   font-family: system-ui, "Segoe UI", sans-serif;
   font-weight: 700;
@@ -25,7 +55,12 @@
   font-size: calc(var(--grid-cell-size, 32px) * var(--tile-scale));
   line-height: 1;
   letter-spacing: -0.04em;
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--tile-ink) 12%, transparent);
+  text-shadow: 0 1px 0 color-mix(in srgb, #000 20%, transparent);
+  box-shadow:
+    0 var(--sy) 0 var(--grid-piece-shadow),
+    0 calc(var(--sy) * 1.5) calc(var(--sy) * 2) color-mix(in srgb, var(--grid-piece-shadow) 65%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 calc(var(--sy) * -0.65) 0 color-mix(in srgb, var(--tile-bg) 52%, #000);
 }
 
 .grid-cell.v2::after {

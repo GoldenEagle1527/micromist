@@ -1,7 +1,24 @@
-/* Flat rounded chips, inset so the cell keeps a breathing gap. */
-.grid-cell.tile {
+/* Raised rounded chips: specular + contact shadow, same lighting language as board pieces. */
+.grid-cell {
   --gap: max(3px, calc(var(--grid-cell-size, 32px) * 0.1));
   --round: max(4px, calc(var(--grid-cell-size, 32px) * 0.18));
+  --sy: max(1px, calc(var(--grid-cell-size, 32px) * 0.045));
+  --hr: calc(var(--grid-cell-size, 32px) * 0.22);
+}
+
+.grid-cell.is-dark {
+  background-color: var(--grid-cell-light);
+}
+
+.grid-cell:not(.tile)::after {
+  content: "";
+  position: absolute;
+  inset: var(--gap);
+  pointer-events: none;
+  z-index: 1;
+  border-radius: var(--round);
+  background: color-mix(in srgb, var(--grid-piece-shadow) 18%, transparent);
+  box-shadow: inset 0 var(--sy) calc(var(--sy) * 1.6) var(--grid-piece-shadow);
 }
 
 .grid-cell.tile::after {
@@ -11,7 +28,24 @@
   pointer-events: none;
   z-index: 1;
   border-radius: var(--round);
-  background: color-mix(in srgb, var(--tile) 82%, transparent);
+  background:
+    radial-gradient(
+      circle at 32% 28%,
+      rgba(255, 255, 255, 0.3) 0 var(--hr),
+      rgba(255, 255, 255, 0.08) calc(var(--hr) * 1.55),
+      transparent calc(var(--hr) * 2.15)
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--tile) 88%, #fff) 0%,
+      var(--tile) 46%,
+      color-mix(in srgb, var(--tile) 82%, #2a1810) 100%
+    );
+  box-shadow:
+    0 var(--sy) 0 var(--grid-piece-shadow),
+    0 calc(var(--sy) * 1.4) calc(var(--sy) * 1.8) color-mix(in srgb, var(--grid-piece-shadow) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 calc(var(--sy) * -0.55) 0 color-mix(in srgb, var(--tile) 58%, #000);
 }
 
 .grid-cell.hint {
