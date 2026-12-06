@@ -143,35 +143,6 @@
   box-sizing: border-box;
 }
 
-.game-shell-hud {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 1rem;
-  flex-shrink: 0;
-}
-
-.game-shell-hud-item {
-  font-size: 0.95rem;
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.game-shell-hud-item strong {
-  margin-left: 0.2rem;
-  font-weight: 650;
-  color: var(--md-sys-color-on-surface);
-  font-variant-numeric: tabular-nums;
-}
-
-.game-shell-status {
-  margin: 0;
-  text-align: center;
-  font-size: 1.05rem;
-  font-weight: 650;
-  color: var(--md-sys-color-on-surface);
-  flex-shrink: 0;
-}
-
 .game-shell-board-host {
   flex: 1 1 auto;
   width: 100%;
@@ -215,12 +186,6 @@
   max-width: none;
   max-height: none;
   transform-origin: 0 0;
-}
-
-.game-shell-play .game-shell-status {
-  font-size: 0.92rem;
-  font-weight: 550;
-  color: var(--md-sys-color-on-surface-variant);
 }
 
 .game-shell-play .game-shell-actions {

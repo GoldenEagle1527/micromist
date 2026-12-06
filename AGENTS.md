@@ -66,7 +66,7 @@ docs/                Agent WebSocket 协议（中英分文件）
 1. 首页 `HomePage`：经典玻璃卡片网格。
 2. 点击卡片导航到独立的 `/play/:slug`（不是 iframe 内嵌，也不是大厅内展开）。
 3. `PlayPage` 用 catalog 的 `preview` + `loadPlay` 挂载 `GameShell`。
-4. 各游戏在 `src/games/<slug>/play.ts` 实现 `GameSession`：菜单 / HUD / 房间 / 弹层走快照，棋盘通过 `bindBoard(host)` 挂进去。棋盘实现是 `src/platform/play/grid-board.ts`。
+4. 各游戏在 `src/games/<slug>/play.ts` 实现 `GameSession`：菜单 / 顶栏 chrome / 房间 / 弹层走快照，棋盘通过 `bindBoard(host)` 挂进去。棋盘实现是 `src/platform/play/grid-board.ts`。
 
 ## 看起来在仓库里、但当前未使用的代码
 

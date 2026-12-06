@@ -7,7 +7,6 @@ export type {
   GamePreview,
   GameSession,
   GameSnapshot,
-  HudItem,
   InvitePane,
   MenuItem,
   ParamField,
