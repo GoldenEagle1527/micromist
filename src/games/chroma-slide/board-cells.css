@@ -6,6 +6,10 @@
   --hr: calc(var(--grid-cell-size, 32px) * 0.22);
 }
 
+.grid-cell.is-dark {
+  background-color: var(--grid-cell-light);
+}
+
 .grid-cell:not(.tile)::after {
   content: "";
   position: absolute;
