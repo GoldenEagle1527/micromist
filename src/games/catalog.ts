@@ -87,7 +87,6 @@ export const games: GameMeta[] = [
       en: "Slide matching numbers together. Arrows, WASD, or a swipe. Local solo.",
     },
     badge: { zh: "单机", en: "Offline" },
-    audience: "staging",
     preview: preview2048,
     loadPlay: loadOnce(() => import("./2048/play").then((m) => m.playModule)),
   },
