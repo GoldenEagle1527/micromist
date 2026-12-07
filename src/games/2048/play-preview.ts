@@ -1,5 +1,6 @@
 import type { GamePreview } from "../../platform/play";
 import { game2048En, game2048Zh } from "./i18n";
+import { menuActions } from "./progress";
 
 /** Sync first-paint snapshot for the generic shell. Keep this file free of the session runtime. */
 export const preview: GamePreview = (ctx) => {
@@ -8,7 +9,7 @@ export const preview: GamePreview = (ctx) => {
     phase: "menu",
     title: ch.setupTitle,
     hint: ch.setupHint,
-    actions: [{ id: "start", label: ch.start, kind: "primary" }],
+    actions: menuActions(ch),
     records: {
       title: ch.historyTitle,
       empty: ch.emptyHistory,
