@@ -24,9 +24,18 @@ export * from "../../../shared/<slug>/engine";
 
 3. 需要的话在 shared 里加 `parseState` / `clone` / `legalIndexes`，adapter 和客户端共用。
 
-## 2. `worker/games/<slug>/adapter.ts`
+## 2. adapter 模块（不要一个上帝工厂）
 
-两人回合制。单人谜题：把 `playSeats`、`hostSeat`、`tryStartGame` 的入座检查改成 `player`，去掉「Not your turn」里的对方座位。
+```
+worker/games/<slug>/adapter.ts         # 门面，createFooAdapter 只组装 GameRoomAdapter
+worker/games/<slug>/adapter-state.ts   # 状态袋、config、serialize / hydrate
+worker/games/<slug>/adapter-match.ts   # tryStartGame、落子、认输、再来
+worker/games/<slug>/adapter-view.ts    # joined / observation / your_turn
+```
+
+`register.ts` 仍从 `./adapter` 取工厂。不要抽 `BaseAdapter`。样板看 `worker/games/gomoku/`（两人）或 `worker/games/chroma-slide/`（单人谜题）。
+
+两人回合制。单人谜题：把 `playSeats`、`hostSeat`、`tryStartGame` 的入座检查改成 `player`，去掉「Not your turn」里的对方座位。下面这段是合在一起的行为说明，落地时拆进上述文件，不要全塞进 `adapter.ts`。
 
 ```ts
 import {

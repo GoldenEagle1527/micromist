@@ -56,7 +56,7 @@ src/games/<slug>/    各游戏客户端；登记在 src/games/catalog.ts
 src/pages/           HomePage、PlayPage、AgentPage（/agent）
 src/multiplayer/     共用房间客户端 OnlineRoomClient
 src/platform/play/   通用 GameShell（PlayPage 只挂这个壳）
-worker/              Worker 入口、GameRoom、各游戏 adapter
+worker/              Worker 入口、GameRoom、各游戏 adapter 门面（adapter-state / match / view）
 shared/              SPA 与 Worker 共用的纯逻辑（棋规等）
 public/agent-clients/  官方 Node/Python HTTP 客户端
 docs/                Agent WebSocket 协议（中英分文件）
@@ -108,10 +108,4 @@ src/games/<slug>/play-room.ts     # 有联机才写：?room=、进房、入座�
 
 **对局壳 / 棋盘（2026-12-07）**：`GameShell` 是门面。session 加载、昵称/确认/复制、菜单与房间视图在 `src/platform/play/shell-*.ts(x)`。`createGridBoard` 是门面；主题 / 绘制 / 视口 / 手势在 `grid-theme.ts`、`grid-paint.ts`、`grid-view.ts`、`grid-gestures.ts`，状态袋是 `grid-core.ts`。表征测试：`npm run test:play-shell` 与 `npm run test:grid-board`。棋盘 DOM / 观感仍由测试站验收。
 
-**下次会话继续拆（本轮不做）**：
-
-| 对象 | 路径 | 为什么还算上帝类 |
-| --- | --- | --- |
-| 各游戏 adapter | `worker/games/*/adapter.ts` | 工厂返回的大对象字面量，不是 class；可后拆闭包 |
-
-拆这些时同样：组合、不抽平台超类；先补表征测试再动。
+**游戏 adapter（2026-12-07）**：`createXxxAdapter` 是门面。配置/hydrate 在 `adapter-state.ts`，开局与着法在 `adapter-match.ts`，joined / 观测 / `your_turn` 在 `adapter-view.ts`。不抽平台 `BaseAdapter`。表征测试：`npm run test:adapter`。
