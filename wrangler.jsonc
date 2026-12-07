@@ -29,10 +29,6 @@
       {
         "name": "GAME_ROOM",
         "class_name": "GameRoom"
-      },
-      {
-        "name": "EXPLOSIVE_CHESS_MCP",
-        "class_name": "ExplosiveChessMcp"
       }
     ]
   },
@@ -44,6 +40,10 @@
     {
       "tag": "v2",
       "new_sqlite_classes": ["ExplosiveChessMcp"]
+    },
+    {
+      "tag": "v3",
+      "deleted_classes": ["ExplosiveChessMcp"]
     }
   ],
   "routes": [

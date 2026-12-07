@@ -286,7 +286,7 @@ c.section("served guide");
   c.check(wrangler.includes('"/mcp/*"'), "worker answers /mcp before the SPA shell");
   c.check(!wrangler.includes("/agent-clients"), "client downloads are static assets, not a worker route");
   const workerSrcIndex = readFileSync("worker/index.ts", "utf8");
-  c.check(!workerSrcIndex.includes("routeExplosiveChessMcp"), "worker does not mount the MCP session");
+  c.check(!workerSrcIndex.includes("ExplosiveChessMcp"), "worker does not export the MCP Durable Object");
   c.check(workerSrcIndex.includes("No MCP server on this host."), "worker tells /mcp callers there is no MCP server");
 }
 

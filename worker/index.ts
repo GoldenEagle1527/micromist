@@ -1,9 +1,8 @@
 import { parseRoomId } from "../shared/multiplayer";
 import { handleAgentGuide } from "./agent-guide";
-import { ExplosiveChessMcp } from "./explosive-chess-mcp";
 import { GameRoom } from "./game-room";
 
-export { GameRoom, ExplosiveChessMcp };
+export { GameRoom };
 
 /**
  * Route WebSocket upgrades and HTTP room fallback to a Durable Object named
@@ -39,9 +38,7 @@ export default {
       if (guide) return guide;
     }
 
-    // Former explosive-chess MCP path. The session class stays exported for the
-    // existing Durable Object migration, but this host does not serve MCP.
-    // Keep the path on run_worker_first so the SPA shell is not returned here.
+    // Old MCP URLs must not fall through to the SPA shell.
     if (url.pathname === "/mcp" || url.pathname.startsWith("/mcp/")) {
       return new Response(
         "No MCP server on this host.\nAgents use the official local client linked from /agent-guide.\n",

@@ -78,7 +78,7 @@ docs/                Agent WebSocket 协议（中英分文件）
 
 `package.json` 里仍有 `phaser`，当前三款游戏都没有引用它。
 
-`wrangler.jsonc` 里还留着未再挂到公开路由的 `ExplosiveChessMcp` 绑定（历史 migration）。`/mcp` 与 `/mcp/*` 由 Worker 拦截并 404。
+`/mcp` 与 `/mcp/*` 由 Worker 拦截并 404。MCP 代码与 `ExplosiveChessMcp` 绑定已删（migration `v3` `deleted_classes`）。
 
 ## Agent 游玩（现状）
 
@@ -101,17 +101,6 @@ src/games/<slug>/play-room.ts     # 有联机才写：?room=、进房、入座�
 样板是 `src/games/2048/`。表征测试：`npm run test:session`。棋盘 DOM / 观感仍由测试站验收。
 
 **Agent 客户端（2026-12-07）**：源码拆在 `agent-clients/node/` 与 `agent-clients/python/`（运输 / CLI / 观测协议 / 房间 session / HTTP）。下载入口仍是单文件 `public/agent-clients/server.mjs` 与 `server.py`（`npm run build:agent-clients` 打包）。表征测试：`npm run test:agent-client`。
-
-**MCP session（2026-12-07）**：`ExplosiveChessMcpSession` 拆成门面 + 模块。表征测试：`npm run test:explosive-mcp`。
-
-```
-shared/explosive-chess/mcp-session.ts          # 门面
-shared/explosive-chess/mcp-session-state.ts    # 可变座位袋、wait/exclusive、persist
-shared/explosive-chess/mcp-session-parse.ts    # 规则校验、观测字段
-shared/explosive-chess/mcp-session-socket.ts   # bind / dial / ping / send
-shared/explosive-chess/mcp-session-apply.ts    # 入站房间消息
-shared/explosive-chess/mcp-session-tools.ts    # create/join/config/wait/take/get_state
-```
 
 **下次会话继续拆（本轮不做）**：
 

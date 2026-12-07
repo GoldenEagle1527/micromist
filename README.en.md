@@ -82,12 +82,12 @@ src/                 React SPA (shell, home, /play, i18n, theme)
 src/games/           Per-game clients and catalog
 worker/              Worker entry, GameRoom, game adapters
 shared/              Pure logic shared by SPA and Worker (as needed)
-wrangler.jsonc       Static Assets + GAME_ROOM + unused ExplosiveChessMcp binding + sqlite migration
+wrangler.jsonc       Static Assets + GAME_ROOM + sqlite migration
 ```
 
 Add an offline game: register it in `catalog` → implement the play UI → mount it from `/play` by slug. Prefer on-device storage for progress.
 
-Add multiplayer: implement `worker/games/<slug>/adapter.ts`, register it on the shared `GameRoom`, and wire the client to the shared online shell. Do not create a new DO binding per game. `ExplosiveChessMcp` remains from an earlier migration and is not mounted on a public route.
+Add multiplayer: implement `worker/games/<slug>/adapter.ts`, register it on the shared `GameRoom`, and wire the client to the shared online shell. Do not create a new DO binding per game.
 
 ## Scripts
 

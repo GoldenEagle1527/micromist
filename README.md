@@ -82,12 +82,12 @@ src/                 React SPA（壳、首页、/play、i18n、主题）
 src/games/           各游戏客户端与 catalog
 worker/              Worker 入口与 GameRoom / 游戏 adapter
 shared/              可在 SPA 与 Worker 间共用的纯逻辑（按需）
-wrangler.jsonc       Static Assets + GAME_ROOM + 未挂载的 ExplosiveChessMcp 绑定 + sqlite migration
+wrangler.jsonc       Static Assets + GAME_ROOM + sqlite migration
 ```
 
 新增游戏（单机）：在 `catalog` 登记 → 实现玩法组件 → 在 `/play` 按 slug 挂载。进度优先写本机存储。
 
-新增联机：写 `worker/games/<slug>/adapter.ts` 并注册到共用 `GameRoom`，客户端接共享联机壳；勿为每个游戏新建 DO 绑定。`ExplosiveChessMcp` 留自早前的 migration，公开路由不再挂载它。
+新增联机：写 `worker/games/<slug>/adapter.ts` 并注册到共用 `GameRoom`，客户端接共享联机壳；勿为每个游戏新建 DO 绑定。
 
 ## 脚本
 
