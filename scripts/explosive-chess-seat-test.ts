@@ -103,13 +103,15 @@ c.section("room shell");
   c.check(!join.includes("isSeatedSeat(existing.seat)"), "reconnect reclaims spectator as well as red and blue");
   c.check(join.includes('seat: "spectator"'), "a new id joins as spectator when the game asks for explicit seating");
   const adapter = readFileSync("worker/games/explosive-chess/adapter.ts", "utf8");
+  const match = readFileSync("worker/games/explosive-chess/adapter-match.ts", "utf8");
+  const view = readFileSync("worker/games/explosive-chess/adapter-view.ts", "utf8");
   c.check(adapter.includes("explicitSeating: true"), "explosive-chess opts into explicit seating");
-  c.check(adapter.includes('p.seat === "red"') && adapter.includes('p.seat === "blue"'), "the match waits for both colors");
+  c.check(match.includes('p.seat === "red"') && match.includes('p.seat === "blue"'), "the match waits for both colors");
   c.check(join.includes("canConfig: room.hostId === player.playerId"), "seated canConfig follows hostId, not the color");
   const io = readFileSync("worker/multiplayer/room-io.ts", "utf8");
   c.check(io.includes("canConfig: room.hostId === playerId"), "welcome canConfig follows hostId");
-  c.check(adapter.includes("canConfig: host.hostId === player.playerId"), "observation canConfig follows hostId");
-  c.check(adapter.includes("reusedRoom"), "joined reports when create_room attached to an existing room");
+  c.check(view.includes("canConfig: s.host.hostId === player.playerId"), "observation canConfig follows hostId");
+  c.check(view.includes("reusedRoom"), "joined reports when create_room attached to an existing room");
 }
 
 c.finish();
