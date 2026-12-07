@@ -25,11 +25,12 @@ import {
   menuActions,
   saveUnfinishedProgress,
 } from "./progress";
+import { scoreRecordsPane } from "../local-scores";
 import {
+  formatRun,
   liveBestFromScore,
   loadScores,
   recordRun,
-  type Game2048RunRecord,
   type Game2048Scores,
 } from "./scores";
 
@@ -208,34 +209,12 @@ class Game2048Session implements GameSession {
   }
 
   private records(ch: Game2048Dict): GameSnapshot["records"] {
-    const row = (run: Game2048RunRecord, id: string, badge?: string) => ({
-      id,
-      title: `${ch.scoreCount(run.score)} · ${ch.maxTileLabel(run.maxTile)}`,
-      meta: [ch.playedAt(run.at), run.durationMs != null ? ch.durationLabel(run.durationMs) : ""]
-        .filter(Boolean)
-        .join(" · "),
-      badge,
-    });
-    return {
+    return scoreRecordsPane(this.scores, {
       title: ch.historyTitle,
-      empty: ch.emptyHistory,
-      groups: [
-        {
-          id: "best",
-          label: ch.bestLabel,
-          rows: this.scores.best
-            ? [row(this.scores.best, `best-${this.scores.best.at}`, ch.bestLabel)]
-            : [],
-        },
-        {
-          id: "recent",
-          label: ch.recentLabel,
-          rows: this.scores.recent.map((run) =>
-            row(run, `${run.at}-${run.score}`, run.won ? ch.winModalTitle : undefined),
-          ),
-        },
-      ],
-    };
+      bestLabel: ch.bestLabel,
+      recentLabel: ch.recentLabel,
+      format: (run) => formatRun(run, ch),
+    });
   }
 
   private emit(): void {
