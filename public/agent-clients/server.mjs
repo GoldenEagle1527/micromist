@@ -1,28 +1,20 @@
 #!/usr/bin/env node
-/**
- * Official micromist local client for every game.
- *
- * Listens on 127.0.0.1 first (default port 18780, then the next free port).
- * Fetch GET /games, then POST /session to create or join a room.
- *
- *   node server.mjs --origin https://HOST
- *   node server.mjs --origin https://HOST --game gomoku --seat red create_room
- *
- * Node 22+ (global WebSocket). On older Node, use server.py.
- * Stdout is one JSON object per line. After bind:
- * {"event":"listening","port":N,"base":"http://127.0.0.1:N"}.
- * Diagnostics go to stderr.
- */
+// Generated from agent-clients/node. Edit those files, then npm run build:agent-clients.
 
+
+// agent-clients/node/cli.mjs
 import fs from "node:fs";
-import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 
-const DEFAULT_PORT = 18780;
-const PORT_SPAN = 100;
+// agent-clients/node/errors.mjs
+var CliError = class extends Error {
+};
 
-const HELP = `micromist official local client
+// agent-clients/node/cli.mjs
+var DEFAULT_PORT = 18780;
+var PORT_SPAN = 100;
+var HELP = `micromist official local client
 
 One process serves HTTP on 127.0.0.1 for every game. It binds a port first
 (default ${DEFAULT_PORT}, then the next free port). Fetch GET /games, ask the
@@ -76,13 +68,6 @@ does not replace that file. A second agent on this machine passes its own id.
 Stdout is one JSON object per line. Diagnostics go to stderr.
 Node 22+ for global WebSocket. Otherwise use server.py.
 `;
-
-const INTERRUPT = Symbol("interrupt");
-const KEEPALIVE_MS = 20000;
-const RECONNECT_HINT = "Reconnect with the same --player-id and claim the same seat.";
-
-class CliError extends Error {}
-
 function parseArgs(argv) {
   const args = {
     help: false,
@@ -98,7 +83,7 @@ function parseArgs(argv) {
     seat: "",
     game: "",
     port: DEFAULT_PORT,
-    playerIdFromFlag: false,
+    playerIdFromFlag: false
   };
   const take = (i, flag) => {
     const value = argv[i + 1];
@@ -151,7 +136,6 @@ function parseArgs(argv) {
   }
   return args;
 }
-
 function parseConfig(text) {
   let value;
   try {
@@ -164,17 +148,13 @@ function parseConfig(text) {
   }
   return value;
 }
-
 function playerIdFile() {
   const base = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config");
   return path.join(base, "micromist", "agent-player-id");
 }
-
 function validPlayerId(value) {
   return /^[A-Za-z0-9._:-]{1,80}$/.test(value);
 }
-
-/** Local id for this machine. An explicit --player-id is not written back. */
 function loadOrCreatePlayerId() {
   const file = playerIdFile();
   try {
@@ -184,19 +164,18 @@ function loadOrCreatePlayerId() {
       return existing;
     }
   } catch {
-    /* first run, or the file is not readable */
   }
   const id = `agent-${token(8)}`;
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, `${id}\n`, { encoding: "utf8", mode: 0o600 });
+    fs.writeFileSync(file, `${id}
+`, { encoding: "utf8", mode: 384 });
     console.error(`playerId ${id} stored at ${file}`);
   } catch (err) {
     console.error(`could not store playerId at ${file}: ${err instanceof Error ? err.message : err}`);
   }
   return id;
 }
-
 function token(size) {
   const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
   const bytes = new Uint8Array(size);
@@ -205,7 +184,6 @@ function token(size) {
   for (const b of bytes) out += alphabet[b % alphabet.length];
   return out;
 }
-
 function codeFromWsUrl(value) {
   let pathname = value;
   try {
@@ -217,15 +195,6 @@ function codeFromWsUrl(value) {
   if (!match) return { game: "", code: "" };
   return { game: match[1].toLowerCase(), code: match[2].toLowerCase() };
 }
-
-function gameFromWsUrl(value) {
-  return codeFromWsUrl(value).game;
-}
-
-function roomCodeFromWsUrl(value) {
-  return codeFromWsUrl(value).code;
-}
-
 function shortRoomCode(game, code) {
   const raw = String(code || "").trim().toLowerCase();
   const idx = raw.indexOf(":");
@@ -237,13 +206,11 @@ function shortRoomCode(game, code) {
   }
   return raw;
 }
-
 function humanPlayUrl(origin, game, code) {
   if (!origin || !game || !code) return null;
   const roomId = String(code).includes(":") ? String(code).toLowerCase() : `${game}:${code}`;
   return `${origin}/play/${game}?room=${roomId}`;
 }
-
 function wsUrlFromOrigin(origin, game, code) {
   let url;
   try {
@@ -257,25 +224,21 @@ function wsUrlFromOrigin(origin, game, code) {
   const proto = url.protocol === "https:" ? "wss:" : "ws:";
   return `${proto}//${url.host}/ws/${game}:${code}`;
 }
-
-function httpOriginFrom(args) {
+function httpOriginFrom2(args) {
   if (args.origin) {
-    const url = new URL(args.origin);
-    return url.origin;
+    const url2 = new URL(args.origin);
+    return url2.origin;
   }
   const url = new URL(args.url);
   const proto = url.protocol === "wss:" ? "https:" : "http:";
   return `${proto}//${url.host}`;
 }
-
 function knownGame(slug) {
   return slug === "explosive-chess" || slug === "gomoku" || slug === "chroma-slide";
 }
-
 function validSeat(seat) {
   return seat === "red" || seat === "blue" || seat === "player";
 }
-
 function normalize(args) {
   if (args.timeout != null && (!Number.isFinite(args.timeout) || args.timeout < 0)) {
     throw new CliError("--timeout must be a non-negative number of seconds");
@@ -299,7 +262,7 @@ function normalize(args) {
     }
     args.origin = url.origin;
   }
-  args.budgetMs = args.timeout == null ? 0 : Math.min(Math.round(args.timeout * 1000), 3600 * 1000);
+  args.budgetMs = args.timeout == null ? 0 : Math.min(Math.round(args.timeout * 1e3), 3600 * 1e3);
   if (!args.playerId.trim()) {
     if (args.playerIdFromFlag) throw new CliError("--player-id must not be empty");
     args.playerId = loadOrCreatePlayerId();
@@ -310,7 +273,6 @@ function normalize(args) {
   args.playerId = args.playerId.trim();
   if (args.command) prepareRoom(args);
 }
-
 function prepareRoom(args) {
   if (args.command === "claim_seat" && !args.seat) {
     throw new CliError("claim_seat requires --seat");
@@ -340,189 +302,11 @@ function prepareRoom(args) {
   if (!args.url) args.url = wsUrlFromOrigin(args.origin, args.game, args.code);
 }
 
-async function textOf(data) {
-  if (typeof data === "string") return data;
-  if (typeof Buffer !== "undefined" && Buffer.isBuffer(data)) return data.toString("utf8");
-  if (data instanceof ArrayBuffer) return Buffer.from(data).toString("utf8");
-  if (ArrayBuffer.isView(data)) {
-    return Buffer.from(data.buffer, data.byteOffset, data.byteLength).toString("utf8");
-  }
-  if (data && typeof data.text === "function") return data.text();
-  return "";
-}
+// agent-clients/node/http.mjs
+import http from "node:http";
 
-class AgentSocket {
-  constructor(ws) {
-    this.ws = ws;
-    this.buf = [];
-    this.seen = [];
-    this.waiters = [];
-    this.seq = 0;
-    this.closed = false;
-    this.stopping = false;
-    this._interrupted = false;
-    this.chain = Promise.resolve();
-    ws.addEventListener("message", (ev) => {
-      this.chain = this.chain.then(() => this._onMessage(ev.data)).catch(() => {});
-    });
-    ws.addEventListener("close", () => {
-      this.closed = true;
-      this._wake();
-    });
-  }
-
-  async _onMessage(data) {
-    const text = await textOf(data);
-    if (!text || text === "ping" || text === "pong") return;
-    let msg;
-    try {
-      msg = JSON.parse(text);
-    } catch {
-      return;
-    }
-    if (!msg || typeof msg.type !== "string") return;
-    this.seq += 1;
-    msg._seq = this.seq;
-    this.seen.push(msg);
-    this.buf.push(msg);
-    this._wake();
-  }
-
-  async idle() {
-    for (let guard = 0; guard < 20; guard += 1) {
-      const current = this.chain;
-      await current;
-      if (current === this.chain) return;
-    }
-  }
-
-  highWater() {
-    return this.seq;
-  }
-
-  interrupt() {
-    this._interrupted = true;
-    this._wake();
-  }
-
-  _wake() {
-    for (const wake of [...this.waiters]) wake();
-  }
-
-  send(type, payload = {}) {
-    this.ws.send(JSON.stringify({ type, payload }));
-  }
-
-  waitFor(pred, timeoutMs) {
-    const take = () => {
-      const index = this.buf.findIndex(pred);
-      if (index < 0) return null;
-      return this.buf.splice(index, 1)[0];
-    };
-    return new Promise((resolve, reject) => {
-      let timer = null;
-      const cleanup = () => {
-        if (timer) clearTimeout(timer);
-        this.waiters = this.waiters.filter((wake) => wake !== onMsg);
-      };
-      if (timeoutMs > 0) {
-        timer = setTimeout(() => {
-          cleanup();
-          reject(new Error(`timeout after ${timeoutMs}ms`));
-        }, timeoutMs);
-      }
-      const onMsg = () => {
-        const msg = take();
-        if (msg) {
-          // A queued HTTP command stays in session.commands. Drop the wake
-          // flag so the next wait does not spin, then the pump drains commands.
-          this._interrupted = false;
-          cleanup();
-          resolve(msg);
-          return;
-        }
-        if (this._interrupted) {
-          this._interrupted = false;
-          cleanup();
-          resolve(INTERRUPT);
-          return;
-        }
-        if (this.closed && !this.stopping) {
-          cleanup();
-          reject(new Error("websocket closed"));
-        }
-      };
-      this.waiters.push(onMsg);
-      onMsg();
-    });
-  }
-
-  startKeepalive() {
-    this.stopKeepalive();
-    // Text frame "ping" is answered by the room's auto-response ("pong")
-    // without waking game logic. Idle proxies drop a quiet socket.
-    this._ping = setInterval(() => {
-      if (this.closed || this.stopping) return;
-      try {
-        this.ws.send("ping");
-      } catch {
-        /* close handler reports the drop */
-      }
-    }, KEEPALIVE_MS);
-    if (typeof this._ping.unref === "function") this._ping.unref();
-  }
-
-  stopKeepalive() {
-    if (this._ping) clearInterval(this._ping);
-    this._ping = null;
-  }
-
-  close() {
-    this.stopping = true;
-    this.stopKeepalive();
-    try {
-      this.ws.close();
-    } catch {
-      /* already closed */
-    }
-  }
-}
-
-function connect(url, timeoutMs) {
-  if (typeof WebSocket !== "function") {
-    throw new CliError("global WebSocket is missing. Use Node 22+ or the Python client server.py.");
-  }
-  const ws = new WebSocket(url);
-  const client = new AgentSocket(ws);
-  const openTimeout = Math.min(timeoutMs > 0 ? timeoutMs : 20000, 20000);
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      client.close();
-      reject(new Error(`connect timeout ${url}`));
-    }, openTimeout);
-    ws.addEventListener("open", () => {
-      clearTimeout(timer);
-      resolve(client);
-    });
-    ws.addEventListener("error", () => {
-      clearTimeout(timer);
-      reject(new Error(`websocket error ${url}`));
-    });
-  });
-}
-
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function retriable(err) {
-  return /timeout|websocket|connect|ECONN|closed/i.test(String(err && err.message ? err.message : err));
-}
-
-function writeLine(obj) {
-  process.stdout.write(`${JSON.stringify(obj)}\n`);
-}
-
+// agent-clients/node/protocol.mjs
+var RECONNECT_HINT = "Reconnect with the same --player-id and claim the same seat.";
 function blankState(args) {
   return {
     roomCode: args.code || null,
@@ -536,7 +320,7 @@ function blankState(args) {
     reclaimed: null,
     reusedRoom: false,
     game: args.game || null,
-    playUrl: humanPlayUrl(httpOriginFrom(args), args.game, args.code),
+    playUrl: humanPlayUrl(httpOriginFrom2(args), args.game, args.code),
     result: null,
     moveMark: 0,
     awaitingAck: false,
@@ -544,10 +328,243 @@ function blankState(args) {
     errorText: null,
     recoverable: false,
     hint: null,
-    fatal: false,
+    fatal: false
   };
 }
+function applyPublic(state, publicState) {
+  if (!publicState || typeof publicState !== "object") return;
+  state.publicState = publicState;
+  if ("turn" in publicState) state.turn = publicState.turn ?? null;
+  if ("board" in publicState) state.board = publicState.board;
+  if ("steps" in publicState) state.steps = publicState.steps;
+  if ("empty" in publicState) state.empty = publicState.empty;
+  if ("won" in publicState) state.won = publicState.won === true;
+  const config = publicState.config;
+  if (config && typeof config === "object" && typeof config.preset === "string") state.preset = config.preset;
+}
+function boardSizeOf(state, payload) {
+  const board = state.board;
+  if (Array.isArray(board) && board.length > 0) return board.length;
+  const counts = payload && payload.fullState && payload.fullState.counts;
+  if (Array.isArray(counts) && counts.length > 0) {
+    const size = Math.round(Math.sqrt(counts.length));
+    if (size * size === counts.length) return size;
+  }
+  const pubBoard = payload && payload.publicState && payload.publicState.board;
+  if (Array.isArray(pubBoard) && pubBoard.length > 0) return pubBoard.length;
+  return 0;
+}
+function coordFromIndex(index, boardSize) {
+  if (!Number.isInteger(index) || boardSize <= 0) return null;
+  if (index < 0 || index >= boardSize * boardSize) return null;
+  return { row: Math.floor(index / boardSize), col: index % boardSize };
+}
+function effectsFromFrames(frames, boardSize) {
+  if (!Array.isArray(frames) || boardSize <= 0) return [];
+  const effects = [];
+  for (const frame of frames) {
+    if (!frame || typeof frame !== "object") continue;
+    const exploded = coordFromIndex(frame.explodedCell, boardSize);
+    if (!exploded) continue;
+    const spread = [];
+    const affected = Array.isArray(frame.affectedCells) ? frame.affectedCells : [];
+    for (const idx of affected) {
+      const cell = coordFromIndex(idx, boardSize);
+      if (cell) spread.push(cell);
+    }
+    effects.push({ exploded, spread });
+  }
+  return effects;
+}
+function applyEffects(state, effects) {
+  if (Array.isArray(effects)) state.effects = effects;
+}
+function applyObservation(state, obs) {
+  if (!obs || typeof obs !== "object") return;
+  if (obs.you && typeof obs.you === "object") state.you = obs.you;
+  if (typeof obs.phase === "string") state.phase = obs.phase;
+  state.legalActions = Array.isArray(obs.legalActions) ? obs.legalActions : [];
+  applyPublic(state, obs.publicState);
+  applyEffects(state, obs.effects);
+  if ("steps" in obs) state.steps = obs.steps;
+  if ("empty" in obs) state.empty = obs.empty;
+  if ("preset" in obs) state.preset = obs.preset;
+  if ("won" in obs) state.won = obs.won === true;
+}
+function ourApplySeq(seen, playerId, mark) {
+  let seq = 0;
+  for (const item of seen) {
+    if (item._seq > mark && item.type === "move_applied" && item.payload && item.payload.by && item.payload.by.playerId === playerId) {
+      seq = item._seq;
+    }
+  }
+  return seq;
+}
+function disconnectExtra(message) {
+  if (!/websocket closed/i.test(message)) return { ok: false, error: message };
+  return { ok: false, error: "websocket closed", recoverable: true, hint: RECONNECT_HINT };
+}
+function opponentMove(seen, playerId) {
+  let found = null;
+  for (const msg of seen) {
+    if (msg.type !== "move_applied" || !msg.payload) continue;
+    const by = msg.payload.by && msg.payload.by.playerId;
+    if (typeof by === "string" && by !== playerId) found = msg.payload.action ?? null;
+  }
+  return found;
+}
+function canConfigure(you, phase) {
+  if (!you || typeof you !== "object") return false;
+  if (phase && phase !== "lobby") return false;
+  if (you.canConfig === false) return false;
+  if (you.canConfig === true) return true;
+  return you.role === "host";
+}
+function configBlockedReason(you, phase) {
+  if (phase && phase !== "lobby") return "config locked; room is not a lobby";
+  return "not the config host; ignoring --config";
+}
+function youFromSeat(prev, payload) {
+  const fromServer = payload.you && typeof payload.you === "object" ? { ...payload.you } : null;
+  if (fromServer) {
+    if (typeof fromServer.canConfig !== "boolean" && typeof payload.canConfig === "boolean") {
+      fromServer.canConfig = payload.canConfig;
+    }
+    if (fromServer.seat == null && payload.seat != null) fromServer.seat = payload.seat;
+    if (fromServer.role == null && payload.role != null) fromServer.role = payload.role;
+    return fromServer;
+  }
+  if (!prev || typeof prev !== "object") return prev;
+  const next = { ...prev, seat: payload.seat ?? prev.seat, color: payload.seat ?? prev.color };
+  if (payload.role != null) next.role = payload.role;
+  if (typeof payload.canConfig === "boolean") next.canConfig = payload.canConfig;
+  return next;
+}
+function isSpectator(state) {
+  return !state.you || state.you.seat === "spectator" || state.you.seat == null;
+}
+function stateFromJoined(args, joined) {
+  const state = blankState(args);
+  const payload = joined.payload || {};
+  state.roomCode = payload.roomCode || args.code;
+  state.you = payload.you || null;
+  state.phase = payload.phase || null;
+  state.reclaimed = payload.reclaimed === true;
+  state.reusedRoom = payload.reusedRoom === true || args.command === "create_room" && state.you && state.you.canConfig === false;
+  if (state.roomCode) {
+    state.playUrl = humanPlayUrl(httpOriginFrom2(args), args.game, state.roomCode);
+  }
+  return state;
+}
+function snapshot(args, state, ok, extra = {}) {
+  const you = state.you && typeof state.you === "object" ? state.you : null;
+  const body = {
+    ok: extra.error ? false : ok,
+    event: extra.event || state.lastEvent,
+    you: you ? { ...you } : you,
+    turn: state.turn,
+    legalActions: state.legalActions.map((action) => action && typeof action === "object" ? { ...action } : action),
+    phase: state.phase,
+    roomCode: state.roomCode,
+    canConfig: you?.canConfig === true,
+    lastOpponentMove: state.lastOpponentMove,
+    result: state.result
+  };
+  if (state.listenBase) {
+    body.port = state.listenPort;
+    body.base = state.listenBase;
+  }
+  if (extra.error || !body.ok && state.errorText) body.error = extra.error || state.errorText;
+  if (state.recoverable) body.recoverable = true;
+  if (state.hint) body.hint = state.hint;
+  body.board = state.board ?? null;
+  body.effects = Array.isArray(state.effects) ? state.effects : [];
+  body.game = args.game || state.game || null;
+  if (state.steps != null) body.steps = state.steps;
+  if (state.empty != null) body.empty = state.empty;
+  if (state.preset != null) body.preset = state.preset;
+  if (state.won != null) body.won = state.won === true;
+  return body;
+}
+function yourTurnReady(state) {
+  return state.lastEvent === "your_turn" && !state.awaitingAck && !state.result && state.legalActions.length > 0;
+}
+function waitMatches(state, target) {
+  if (state.fatal || state.lastEvent === "game_over" || state.lastEvent === "room_closed" || state.result) return true;
+  if (target === "game_over") return false;
+  if (target === "your_turn") return yourTurnReady(state);
+  return state.lastEvent === target && !state.awaitingAck;
+}
+function actionMatches(action, move) {
+  if (!action || typeof action !== "object") return false;
+  if (Number.isInteger(move.index) && action.index === move.index) return true;
+  if (Number.isInteger(move.row) && Number.isInteger(move.col) && action.row === move.row && action.col === move.col) {
+    return true;
+  }
+  return false;
+}
+function moveInLegal(state, move) {
+  if (!state.legalActions.length) return false;
+  return state.legalActions.some((action) => actionMatches(action, move));
+}
+function moveRejectReason(state, move) {
+  if (state.result || state.lastEvent === "game_over") return "game is over";
+  if (state.awaitingAck) return "not your turn";
+  if (!moveInLegal(state, move)) return "move is not in legalActions";
+  return "";
+}
+function parseJsonObject(text, label) {
+  if (!text || !String(text).trim()) throw new CliError(`${label} must be a JSON object`);
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw new CliError(`${label} must be a JSON object`);
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new CliError(`${label} must be a JSON object`);
+  }
+  return value;
+}
+function parseMoveBody(text) {
+  const value = parseJsonObject(text, "move");
+  const move = {};
+  if (Number.isInteger(value.index) && value.index >= 0) move.index = value.index;
+  if (Number.isInteger(value.row) && value.row >= 0) move.row = value.row;
+  if (Number.isInteger(value.col) && value.col >= 0) move.col = value.col;
+  if (move.index == null && (move.row == null || move.col == null)) {
+    throw new CliError("move requires row and col, or index");
+  }
+  return move;
+}
+function parseSeatBody(text) {
+  const value = parseJsonObject(text, "seat");
+  const seat = typeof value.seat === "string" ? value.seat.trim().toLowerCase() : "";
+  if (!validSeat(seat)) throw new CliError("seat must be red, blue, or player");
+  return seat;
+}
+function parseTimeoutQuery(raw) {
+  if (raw == null || raw === "") return null;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0) throw new CliError("timeout must be a non-negative number of seconds");
+  return Math.min(value, 86400);
+}
 
+// agent-clients/node/runtime.mjs
+var runtime = {
+  quitting: false,
+  exitTimer: null,
+  httpServer: null,
+  activeSock: null,
+  httpWaiters: []
+};
+function writeLine(obj) {
+  process.stdout.write(`${JSON.stringify(obj)}
+`);
+}
+function notifyWaiters() {
+  for (const waiter of [...runtime.httpWaiters]) waiter.check();
+}
 function emit(args, state, event, extra = {}) {
   if (event !== "listening") {
     state.lastEvent = event;
@@ -562,7 +579,7 @@ function emit(args, state, event, extra = {}) {
     lastOpponentMove: state.lastOpponentMove,
     legalActions: state.legalActions,
     turn: state.turn,
-    roomCode: state.roomCode,
+    roomCode: state.roomCode
   };
   if (event === "joined") {
     line.playerId = args.playerId;
@@ -586,122 +603,205 @@ function emit(args, state, event, extra = {}) {
   writeLine(line);
   notifyWaiters();
 }
-
-function applyPublic(state, publicState) {
-  if (!publicState || typeof publicState !== "object") return;
-  state.publicState = publicState;
-  if ("turn" in publicState) state.turn = publicState.turn ?? null;
-  if ("board" in publicState) state.board = publicState.board;
-  if ("steps" in publicState) state.steps = publicState.steps;
-  if ("empty" in publicState) state.empty = publicState.empty;
-  if ("won" in publicState) state.won = publicState.won === true;
-  const config = publicState.config;
-  if (config && typeof config === "object" && typeof config.preset === "string") state.preset = config.preset;
-}
-
-function boardSizeOf(state, payload) {
-  const board = state.board;
-  if (Array.isArray(board) && board.length > 0) return board.length;
-  const counts = payload && payload.fullState && payload.fullState.counts;
-  if (Array.isArray(counts) && counts.length > 0) {
-    const size = Math.round(Math.sqrt(counts.length));
-    if (size * size === counts.length) return size;
+function shutdown(code) {
+  if (runtime.quitting) return;
+  runtime.quitting = true;
+  if (runtime.exitTimer) clearTimeout(runtime.exitTimer);
+  if (runtime.activeSock) runtime.activeSock.close();
+  const finish = () => {
+    process.stdout.write("", () => process.exit(code));
+  };
+  if (runtime.httpServer) {
+    runtime.httpServer.close(finish);
+    setTimeout(finish, 200).unref?.();
+    return;
   }
-  const pubBoard = payload && payload.publicState && payload.publicState.board;
-  if (Array.isArray(pubBoard) && pubBoard.length > 0) return pubBoard.length;
-  return 0;
+  finish();
+}
+function requestExit(code) {
+  if (runtime.exitTimer || runtime.quitting) return;
+  runtime.exitTimer = setTimeout(() => shutdown(code), 50);
+}
+function fail(message) {
+  writeLine({
+    event: /timeout/i.test(message) ? "timeout" : "error",
+    ok: false,
+    error: message,
+    you: null,
+    lastOpponentMove: null,
+    legalActions: [],
+    turn: null,
+    roomCode: null
+  });
+  process.stdout.write("", () => process.exit(1));
 }
 
-function coordFromIndex(index, boardSize) {
-  if (!Number.isInteger(index) || boardSize <= 0) return null;
-  if (index < 0 || index >= boardSize * boardSize) return null;
-  return { row: Math.floor(index / boardSize), col: index % boardSize };
+// agent-clients/node/socket.mjs
+var INTERRUPT = /* @__PURE__ */ Symbol("interrupt");
+var KEEPALIVE_MS = 2e4;
+async function textOf(data) {
+  if (typeof data === "string") return data;
+  if (typeof Buffer !== "undefined" && Buffer.isBuffer(data)) return data.toString("utf8");
+  if (data instanceof ArrayBuffer) return Buffer.from(data).toString("utf8");
+  if (ArrayBuffer.isView(data)) {
+    return Buffer.from(data.buffer, data.byteOffset, data.byteLength).toString("utf8");
+  }
+  if (data && typeof data.text === "function") return data.text();
+  return "";
 }
-
-function effectsFromFrames(frames, boardSize) {
-  if (!Array.isArray(frames) || boardSize <= 0) return [];
-  const effects = [];
-  for (const frame of frames) {
-    if (!frame || typeof frame !== "object") continue;
-    const exploded = coordFromIndex(frame.explodedCell, boardSize);
-    if (!exploded) continue;
-    const spread = [];
-    const affected = Array.isArray(frame.affectedCells) ? frame.affectedCells : [];
-    for (const idx of affected) {
-      const cell = coordFromIndex(idx, boardSize);
-      if (cell) spread.push(cell);
+var AgentSocket = class {
+  constructor(ws) {
+    this.ws = ws;
+    this.buf = [];
+    this.seen = [];
+    this.waiters = [];
+    this.seq = 0;
+    this.closed = false;
+    this.stopping = false;
+    this._interrupted = false;
+    this.chain = Promise.resolve();
+    ws.addEventListener("message", (ev) => {
+      this.chain = this.chain.then(() => this._onMessage(ev.data)).catch(() => {
+      });
+    });
+    ws.addEventListener("close", () => {
+      this.closed = true;
+      this._wake();
+    });
+  }
+  async _onMessage(data) {
+    const text = await textOf(data);
+    if (!text || text === "ping" || text === "pong") return;
+    let msg;
+    try {
+      msg = JSON.parse(text);
+    } catch {
+      return;
     }
-    effects.push({ exploded, spread });
+    if (!msg || typeof msg.type !== "string") return;
+    this.seq += 1;
+    msg._seq = this.seq;
+    this.seen.push(msg);
+    this.buf.push(msg);
+    this._wake();
   }
-  return effects;
-}
-
-function applyEffects(state, effects) {
-  if (Array.isArray(effects)) state.effects = effects;
-}
-
-function applyObservation(state, obs) {
-  if (!obs || typeof obs !== "object") return;
-  if (obs.you && typeof obs.you === "object") state.you = obs.you;
-  if (typeof obs.phase === "string") state.phase = obs.phase;
-  state.legalActions = Array.isArray(obs.legalActions) ? obs.legalActions : [];
-  applyPublic(state, obs.publicState);
-  applyEffects(state, obs.effects);
-  if ("steps" in obs) state.steps = obs.steps;
-  if ("empty" in obs) state.empty = obs.empty;
-  if ("preset" in obs) state.preset = obs.preset;
-  if ("won" in obs) state.won = obs.won === true;
-}
-
-function ourApplySeq(seen, playerId, mark) {
-  let seq = 0;
-  for (const item of seen) {
-    if (
-      item._seq > mark &&
-      item.type === "move_applied" &&
-      item.payload &&
-      item.payload.by &&
-      item.payload.by.playerId === playerId
-    ) {
-      seq = item._seq;
+  async idle() {
+    for (let guard = 0; guard < 20; guard += 1) {
+      const current = this.chain;
+      await current;
+      if (current === this.chain) return;
     }
   }
-  return seq;
-}
-
-function disconnectExtra(message) {
-  if (!/websocket closed/i.test(message)) return { ok: false, error: message };
-  return { ok: false, error: "websocket closed", recoverable: true, hint: RECONNECT_HINT };
-}
-
-function opponentMove(seen, playerId) {
-  let found = null;
-  for (const msg of seen) {
-    if (msg.type !== "move_applied" || !msg.payload) continue;
-    const by = msg.payload.by && msg.payload.by.playerId;
-    if (typeof by === "string" && by !== playerId) found = msg.payload.action ?? null;
+  highWater() {
+    return this.seq;
   }
-  return found;
+  interrupt() {
+    this._interrupted = true;
+    this._wake();
+  }
+  _wake() {
+    for (const wake of [...this.waiters]) wake();
+  }
+  send(type, payload = {}) {
+    this.ws.send(JSON.stringify({ type, payload }));
+  }
+  waitFor(pred, timeoutMs) {
+    const take = () => {
+      const index = this.buf.findIndex(pred);
+      if (index < 0) return null;
+      return this.buf.splice(index, 1)[0];
+    };
+    return new Promise((resolve, reject) => {
+      let timer = null;
+      const cleanup = () => {
+        if (timer) clearTimeout(timer);
+        this.waiters = this.waiters.filter((wake) => wake !== onMsg);
+      };
+      if (timeoutMs > 0) {
+        timer = setTimeout(() => {
+          cleanup();
+          reject(new Error(`timeout after ${timeoutMs}ms`));
+        }, timeoutMs);
+      }
+      const onMsg = () => {
+        const msg = take();
+        if (msg) {
+          this._interrupted = false;
+          cleanup();
+          resolve(msg);
+          return;
+        }
+        if (this._interrupted) {
+          this._interrupted = false;
+          cleanup();
+          resolve(INTERRUPT);
+          return;
+        }
+        if (this.closed && !this.stopping) {
+          cleanup();
+          reject(new Error("websocket closed"));
+        }
+      };
+      this.waiters.push(onMsg);
+      onMsg();
+    });
+  }
+  startKeepalive() {
+    this.stopKeepalive();
+    this._ping = setInterval(() => {
+      if (this.closed || this.stopping) return;
+      try {
+        this.ws.send("ping");
+      } catch {
+      }
+    }, KEEPALIVE_MS);
+    if (typeof this._ping.unref === "function") this._ping.unref();
+  }
+  stopKeepalive() {
+    if (this._ping) clearInterval(this._ping);
+    this._ping = null;
+  }
+  close() {
+    this.stopping = true;
+    this.stopKeepalive();
+    try {
+      this.ws.close();
+    } catch {
+    }
+  }
+};
+function connect(url, timeoutMs) {
+  if (typeof WebSocket !== "function") {
+    throw new CliError("global WebSocket is missing. Use Node 22+ or the Python client server.py.");
+  }
+  const ws = new WebSocket(url);
+  const client = new AgentSocket(ws);
+  const openTimeout = Math.min(timeoutMs > 0 ? timeoutMs : 2e4, 2e4);
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      client.close();
+      reject(new Error(`connect timeout ${url}`));
+    }, openTimeout);
+    ws.addEventListener("open", () => {
+      clearTimeout(timer);
+      resolve(client);
+    });
+    ws.addEventListener("error", () => {
+      clearTimeout(timer);
+      reject(new Error(`websocket error ${url}`));
+    });
+  });
+}
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+function retriable(err) {
+  return /timeout|websocket|connect|ECONN|closed/i.test(String(err && err.message ? err.message : err));
 }
 
-function canConfigure(you, phase) {
-  if (!you || typeof you !== "object") return false;
-  if (phase && phase !== "lobby") return false;
-  // canConfig is the server bit (playerId === hostId). role "host" is the same
-  // fact after a seat claim, but a payload that says canConfig false must not
-  // be overridden by role. Missing canConfig keeps the older role fallback.
-  if (you.canConfig === false) return false;
-  if (you.canConfig === true) return true;
-  return you.role === "host";
-}
-
-function configBlockedReason(you, phase) {
-  if (phase && phase !== "lobby") return "config locked; room is not a lobby";
-  return "not the config host; ignoring --config";
-}
-
+// agent-clients/node/session.mjs
 async function connectAndJoin(args) {
-  const timeoutMs = args.budgetMs > 0 ? args.budgetMs : 20000;
+  const timeoutMs = args.budgetMs > 0 ? args.budgetMs : 2e4;
   let lastErr = null;
   for (let attempt = 1; attempt <= 4; attempt += 1) {
     let sock = null;
@@ -711,14 +811,14 @@ async function connectAndJoin(args) {
         playerId: args.playerId,
         name: args.name,
         kind: "agent",
-        game: args.game,
+        game: args.game
       });
       const joined = await sock.waitFor(
         (msg) => msg.type === "joined" || msg.type === "error",
-        timeoutMs,
+        timeoutMs
       );
       if (joined.type === "error") {
-        const message = String((joined.payload && joined.payload.message) || "join failed");
+        const message = String(joined.payload && joined.payload.message || "join failed");
         throw new CliError(message);
       }
       await sock.idle();
@@ -734,7 +834,6 @@ async function connectAndJoin(args) {
   }
   throw lastErr instanceof Error ? lastErr : new CliError("join failed");
 }
-
 async function maybeConfig(sock, joined, config) {
   if (!config) return;
   const you = joined.payload && joined.payload.you;
@@ -742,68 +841,30 @@ async function maybeConfig(sock, joined, config) {
   if (!canConfigure(you, phase)) {
     throw new CliError(configBlockedReason(you, phase));
   }
-  sock.buf = sock.buf.filter((msg) => msg.type !== "room");
+  sock.buf = sock.buf.filter((msg2) => msg2.type !== "room");
   sock.send("set_config", config);
-  const msg = await sock.waitFor((item) => item.type === "room" || item.type === "error", 15000);
+  const msg = await sock.waitFor((item) => item.type === "room" || item.type === "error", 15e3);
   if (msg.type === "error") {
-    const message = String((msg.payload && msg.payload.message) || "set_config failed");
+    const message = String(msg.payload && msg.payload.message || "set_config failed");
     throw new CliError(message);
   }
 }
-
-function youFromSeat(prev, payload) {
-  const fromServer = payload.you && typeof payload.you === "object" ? { ...payload.you } : null;
-  if (fromServer) {
-    if (typeof fromServer.canConfig !== "boolean" && typeof payload.canConfig === "boolean") {
-      fromServer.canConfig = payload.canConfig;
-    }
-    if (fromServer.seat == null && payload.seat != null) fromServer.seat = payload.seat;
-    if (fromServer.role == null && payload.role != null) fromServer.role = payload.role;
-    return fromServer;
-  }
-  if (!prev || typeof prev !== "object") return prev;
-  const next = { ...prev, seat: payload.seat ?? prev.seat, color: payload.seat ?? prev.color };
-  if (payload.role != null) next.role = payload.role;
-  if (typeof payload.canConfig === "boolean") next.canConfig = payload.canConfig;
-  return next;
-}
-
 async function maybeClaim(sock, args, state) {
   if (!args.seat) return;
-  const timeoutMs = args.budgetMs > 0 ? args.budgetMs : 15000;
+  const timeoutMs = args.budgetMs > 0 ? args.budgetMs : 15e3;
   sock.send("claim_seat", { seat: args.seat });
   const msg = await sock.waitFor(
     (item) => item.type === "seated" || item.type === "error",
-    timeoutMs,
+    timeoutMs
   );
   if (msg.type === "error") {
-    const message = String((msg.payload && msg.payload.message) || "claim_seat failed");
+    const message = String(msg.payload && msg.payload.message || "claim_seat failed");
     throw new CliError(message);
   }
   const payload = msg.payload || {};
   state.you = youFromSeat(state.you, payload);
   emit(args, state, "seated", { ok: true });
 }
-
-function isSpectator(state) {
-  return !state.you || state.you.seat === "spectator" || state.you.seat == null;
-}
-
-function stateFromJoined(args, joined) {
-  const state = blankState(args);
-  const payload = joined.payload || {};
-  state.roomCode = payload.roomCode || args.code;
-  state.you = payload.you || null;
-  state.phase = payload.phase || null;
-  state.reclaimed = payload.reclaimed === true;
-  state.reusedRoom =
-    payload.reusedRoom === true || (args.command === "create_room" && state.you && state.you.canConfig === false);
-  if (state.roomCode) {
-    state.playUrl = humanPlayUrl(httpOriginFrom(args), args.game, state.roomCode);
-  }
-  return state;
-}
-
 async function fillResult(sock, state, moveMsg) {
   let over = null;
   const index = sock.buf.findIndex((msg) => msg.type === "game_over");
@@ -822,223 +883,21 @@ async function fillResult(sock, state, moveMsg) {
       }
     }
   }
-  const payload = (over && over.payload) || {};
-  const fromMove = (moveMsg && moveMsg.payload) || {};
+  const payload = over && over.payload || {};
+  const fromMove = moveMsg && moveMsg.payload || {};
   const full = fromMove.publicState && fromMove.publicState.fullState;
   state.result = {
     winner: payload.winner ?? (full && full.winner) ?? null,
     winnerColor: payload.winnerColor ?? null,
-    winReason: payload.winReason ?? (full && full.winReason) ?? null,
+    winReason: payload.winReason ?? (full && full.winReason) ?? null
   };
   state.legalActions = [];
 }
-
-function snapshot(args, state, ok, extra = {}) {
-  const you = state.you && typeof state.you === "object" ? state.you : null;
-  const body = {
-    ok: extra.error ? false : ok,
-    event: extra.event || state.lastEvent,
-    you: you ? { ...you } : you,
-    turn: state.turn,
-    legalActions: state.legalActions.map((action) => (action && typeof action === "object" ? { ...action } : action)),
-    phase: state.phase,
-    roomCode: state.roomCode,
-    canConfig: you?.canConfig === true,
-    lastOpponentMove: state.lastOpponentMove,
-    result: state.result,
-  };
-  if (state.listenBase) {
-    body.port = state.listenPort;
-    body.base = state.listenBase;
-  }
-  if (extra.error || (!body.ok && state.errorText)) body.error = extra.error || state.errorText;
-  if (state.recoverable) body.recoverable = true;
-  if (state.hint) body.hint = state.hint;
-  body.board = state.board ?? null;
-  body.effects = Array.isArray(state.effects) ? state.effects : [];
-  body.game = args.game || state.game || null;
-  if (state.steps != null) body.steps = state.steps;
-  if (state.empty != null) body.empty = state.empty;
-  if (state.preset != null) body.preset = state.preset;
-  if (state.won != null) body.won = state.won === true;
-  return body;
-}
-
-function yourTurnReady(state) {
-  return state.lastEvent === "your_turn" && !state.awaitingAck && !state.result && state.legalActions.length > 0;
-}
-
-function waitMatches(state, target) {
-  if (state.fatal || state.lastEvent === "game_over" || state.lastEvent === "room_closed" || state.result) return true;
-  if (target === "game_over") return false;
-  if (target === "your_turn") return yourTurnReady(state);
-  return state.lastEvent === target && !state.awaitingAck;
-}
-
-const httpWaiters = [];
-
-function notifyWaiters() {
-  for (const waiter of [...httpWaiters]) waiter.check();
-}
-
-function waitForEvent(args, state, target, timeoutSec) {
-  const finish = (status, body, waiter) => {
-    if (waiter) {
-      if (waiter.timer) clearTimeout(waiter.timer);
-      const index = httpWaiters.indexOf(waiter);
-      if (index >= 0) httpWaiters.splice(index, 1);
-    }
-    return { status, body };
-  };
-  return new Promise((resolve) => {
-    const waiter = {
-      timer: null,
-      check() {
-        if (!waitMatches(state, target)) return false;
-        const ok = state.lastEvent !== "error" && state.lastEvent !== "room_closed" && state.lastEvent !== "timeout" && !state.fatal;
-        resolve(finish(200, snapshot(args, state, ok), waiter));
-        return true;
-      },
-    };
-    if (waiter.check()) return;
-    if (timeoutSec === 0) {
-      const body = snapshot(args, state, false, { event: "timeout", error: "timeout" });
-      resolve(finish(408, body, null));
-      return;
-    }
-    if (timeoutSec != null && timeoutSec > 0) {
-      waiter.timer = setTimeout(() => {
-        const body = snapshot(args, state, false, { event: "timeout", error: "timeout" });
-        resolve(finish(408, body, waiter));
-      }, Math.round(timeoutSec * 1000));
-    }
-    httpWaiters.push(waiter);
-  });
-}
-
-function actionMatches(action, move) {
-  if (!action || typeof action !== "object") return false;
-  if (Number.isInteger(move.index) && action.index === move.index) return true;
-  if (Number.isInteger(move.row) && Number.isInteger(move.col) && action.row === move.row && action.col === move.col) {
-    return true;
-  }
-  return false;
-}
-
-function moveInLegal(state, move) {
-  if (!state.legalActions.length) return false;
-  return state.legalActions.some((action) => actionMatches(action, move));
-}
-
-function moveRejectReason(state, move) {
-  if (state.result || state.lastEvent === "game_over") return "game is over";
-  if (state.awaitingAck) return "not your turn";
-  if (!moveInLegal(state, move)) return "move is not in legalActions";
-  return "";
-}
-
-function parseJsonObject(text, label) {
-  if (!text || !String(text).trim()) throw new CliError(`${label} must be a JSON object`);
-  let value;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    throw new CliError(`${label} must be a JSON object`);
-  }
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new CliError(`${label} must be a JSON object`);
-  }
-  return value;
-}
-
-function parseMoveBody(text) {
-  const value = parseJsonObject(text, "move");
-  const move = {};
-  if (Number.isInteger(value.index) && value.index >= 0) move.index = value.index;
-  if (Number.isInteger(value.row) && value.row >= 0) move.row = value.row;
-  if (Number.isInteger(value.col) && value.col >= 0) move.col = value.col;
-  if (move.index == null && (move.row == null || move.col == null)) {
-    throw new CliError("move requires row and col, or index");
-  }
-  return move;
-}
-
-function parseSeatBody(text) {
-  const value = parseJsonObject(text, "seat");
-  const seat = typeof value.seat === "string" ? value.seat.trim().toLowerCase() : "";
-  if (!validSeat(seat)) throw new CliError("seat must be red, blue, or player");
-  return seat;
-}
-
-function parseTimeoutQuery(raw) {
-  if (raw == null || raw === "") return null;
-  const value = Number(raw);
-  if (!Number.isFinite(value) || value < 0) throw new CliError("timeout must be a non-negative number of seconds");
-  return Math.min(value, 86400);
-}
-
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    let size = 0;
-    req.on("data", (chunk) => {
-      size += chunk.length;
-      if (size > 65536) {
-        reject(new CliError("body too large"));
-        req.destroy();
-        return;
-      }
-      chunks.push(chunk);
-    });
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-    req.on("error", reject);
-  });
-}
-
-function sendJson(res, status, obj, done) {
-  const body = JSON.stringify(obj);
-  res.writeHead(status, {
-    "content-type": "application/json; charset=utf-8",
-    "content-length": Buffer.byteLength(body),
-    "cache-control": "no-store",
-  });
-  res.end(body, () => {
-    if (done) done();
-  });
-}
-
-let quitting = false;
-let exitTimer = null;
-let httpServer = null;
-let activeSock = null;
-
-function shutdown(code) {
-  if (quitting) return;
-  quitting = true;
-  if (exitTimer) clearTimeout(exitTimer);
-  if (activeSock) activeSock.close();
-  const finish = () => {
-    process.stdout.write("", () => process.exit(code));
-  };
-  if (httpServer) {
-    httpServer.close(finish);
-    setTimeout(finish, 200).unref?.();
-    return;
-  }
-  finish();
-}
-
-function requestExit(code) {
-  if (exitTimer || quitting) return;
-  exitTimer = setTimeout(() => shutdown(code), 50);
-}
-
 function settlePending(box, result) {
   if (!box || box.settled) return;
   box.settled = true;
   box.resolve(result);
 }
-
 function failPending(session, status, body, exitCode) {
   const result = { status, body, exitCode };
   settlePending(session.pendingMove, result);
@@ -1051,7 +910,6 @@ function failPending(session, status, body, exitCode) {
     settlePending(session.commands.shift(), result);
   }
 }
-
 function createSession(sock, args, state) {
   return {
     sock,
@@ -1063,21 +921,18 @@ function createSession(sock, args, state) {
     pendingConfig: null,
     pumpWaiting: false,
     pumpStarted: false,
-    stopped: false,
+    stopped: false
   };
 }
-
 function enqueue(session, type, payload) {
   return new Promise((resolve, reject) => {
     session.commands.push({ type, payload, resolve, reject, settled: false });
     if (session.pumpWaiting) session.sock.interrupt();
   });
 }
-
 function busy(session) {
   return session.pendingMove || session.pendingSeat || session.pendingConfig;
 }
-
 function beginMove(session, move) {
   const reason = moveRejectReason(session.state, move);
   if (reason) {
@@ -1089,19 +944,16 @@ function beginMove(session, move) {
   session.sock.send("move", move);
   return { pending: "move", mark };
 }
-
 function beginAction(session, type, payload) {
   const mark = session.sock.highWater();
   session.sock.send(type, payload || {});
   return { pending: "move", mark };
 }
-
 function beginSeat(session, seat) {
   const mark = session.sock.highWater();
   session.sock.send("claim_seat", { seat });
   return { pending: "seat", mark };
 }
-
 function beginConfig(session, config) {
   const you = session.state.you;
   const phase = session.state.phase;
@@ -1112,8 +964,8 @@ function beginConfig(session, config) {
       immediate: {
         status: 409,
         body: snapshot(session.args, session.state, false, { error: message }),
-        exitCode: 1,
-      },
+        exitCode: 1
+      }
     };
   }
   const mark = session.sock.highWater();
@@ -1121,7 +973,6 @@ function beginConfig(session, config) {
   session.sock.send("set_config", config);
   return { pending: "config", mark };
 }
-
 function startCommand(session, box) {
   try {
     let started;
@@ -1148,13 +999,12 @@ function startCommand(session, box) {
     settlePending(box, { status: 400, body: snapshot(session.args, session.state, false, { error: message }) });
   }
 }
-
 async function finishGame(session, msg) {
   const payload = msg.payload || {};
   session.state.result = {
     winner: payload.winner ?? null,
     winnerColor: payload.winnerColor ?? null,
-    winReason: payload.winReason ?? null,
+    winReason: payload.winReason ?? null
   };
   session.state.legalActions = [];
   session.state.awaitingAck = false;
@@ -1168,7 +1018,6 @@ async function finishGame(session, msg) {
   }
   requestExit(0);
 }
-
 async function applyMessage(session, msg) {
   const { args, state, sock } = session;
   const type = msg.type;
@@ -1207,7 +1056,7 @@ async function applyMessage(session, msg) {
       settlePending(box, {
         status: 409,
         body: snapshot(args, state, false, { error: message }),
-        exitCode: 1,
+        exitCode: 1
       });
       requestExit(1);
       return;
@@ -1297,9 +1146,8 @@ async function applyMessage(session, msg) {
     applyObservation(state, payload.observation || payload);
   }
 }
-
 function onPumpFailure(session, err) {
-  if (quitting || exitTimer) return;
+  if (runtime.quitting || runtime.exitTimer) return;
   const message = err instanceof Error ? err.message : String(err);
   const event = /timeout/i.test(message) && !/websocket closed/i.test(message) ? "timeout" : "error";
   const extra = /websocket closed/i.test(message) ? disconnectExtra(message) : { ok: false, error: message };
@@ -1309,9 +1157,8 @@ function onPumpFailure(session, err) {
   failPending(session, 500, body, 1);
   requestExit(1);
 }
-
 async function pump(session) {
-  while (!session.stopped && !quitting) {
+  while (!session.stopped && !runtime.quitting) {
     if (session.commands.length && !busy(session)) {
       session.sock._interrupted = false;
       startCommand(session, session.commands.shift());
@@ -1336,28 +1183,11 @@ async function pump(session) {
     }
   }
 }
-
-async function originFetch(args, pathname, accept) {
-  const origin = httpOriginFrom(args);
-  const res = await fetch(`${origin}${pathname}`, { headers: { accept: accept || "application/json, text/markdown, */*" } });
-  const text = await res.text();
-  return { status: res.status, contentType: res.headers.get("content-type") || "text/plain; charset=utf-8", text };
-}
-
-function sendRaw(res, status, contentType, text) {
-  res.writeHead(status, {
-    "content-type": contentType,
-    "content-length": Buffer.byteLength(text),
-    "cache-control": "no-store",
-  });
-  res.end(text);
-}
-
 async function attachRoom(session) {
   if (session.sock) throw new CliError("a room session is already open; POST /shutdown first");
   prepareRoom(session.args);
   const connected = await connectAndJoin(session.args);
-  activeSock = connected.sock;
+  runtime.activeSock = connected.sock;
   session.sock = connected.sock;
   Object.assign(session.state, stateFromJoined(session.args, connected.joined));
   emit(session.args, session.state, "joined", { ok: true });
@@ -1371,6 +1201,83 @@ async function attachRoom(session) {
   }
 }
 
+// agent-clients/node/http.mjs
+function waitForEvent(args, state, target, timeoutSec) {
+  const finish = (status, body, waiter) => {
+    if (waiter) {
+      if (waiter.timer) clearTimeout(waiter.timer);
+      const index = runtime.httpWaiters.indexOf(waiter);
+      if (index >= 0) runtime.httpWaiters.splice(index, 1);
+    }
+    return { status, body };
+  };
+  return new Promise((resolve) => {
+    const waiter = {
+      timer: null,
+      check() {
+        if (!waitMatches(state, target)) return false;
+        const ok = state.lastEvent !== "error" && state.lastEvent !== "room_closed" && state.lastEvent !== "timeout" && !state.fatal;
+        resolve(finish(200, snapshot(args, state, ok), waiter));
+        return true;
+      }
+    };
+    if (waiter.check()) return;
+    if (timeoutSec === 0) {
+      const body = snapshot(args, state, false, { event: "timeout", error: "timeout" });
+      resolve(finish(408, body, null));
+      return;
+    }
+    if (timeoutSec != null && timeoutSec > 0) {
+      waiter.timer = setTimeout(() => {
+        const body = snapshot(args, state, false, { event: "timeout", error: "timeout" });
+        resolve(finish(408, body, waiter));
+      }, Math.round(timeoutSec * 1e3));
+    }
+    runtime.httpWaiters.push(waiter);
+  });
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > 65536) {
+        reject(new CliError("body too large"));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+function sendJson(res, status, obj, done) {
+  const body = JSON.stringify(obj);
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": Buffer.byteLength(body),
+    "cache-control": "no-store"
+  });
+  res.end(body, () => {
+    if (done) done();
+  });
+}
+async function originFetch(args, pathname, accept) {
+  const origin = httpOriginFrom2(args);
+  const res = await fetch(`${origin}${pathname}`, { headers: { accept: accept || "application/json, text/markdown, */*" } });
+  const text = await res.text();
+  return { status: res.status, contentType: res.headers.get("content-type") || "text/plain; charset=utf-8", text };
+}
+function sendRaw(res, status, contentType, text) {
+  res.writeHead(status, {
+    "content-type": contentType,
+    "content-length": Buffer.byteLength(text),
+    "cache-control": "no-store"
+  });
+  res.end(text);
+}
 async function handleHttp(session, req, res) {
   const url = new URL(req.url || "/", "http://127.0.0.1");
   const route = url.pathname;
@@ -1414,15 +1321,7 @@ async function handleHttp(session, req, res) {
     sendJson(res, result.status, result.body);
     return;
   }
-  if (
-    method === "POST" &&
-    (route === "/move" ||
-      route === "/seat" ||
-      route === "/config" ||
-      route === "/surrender" ||
-      route === "/rematch" ||
-      route === "/shutdown")
-  ) {
+  if (method === "POST" && (route === "/move" || route === "/seat" || route === "/config" || route === "/surrender" || route === "/rematch" || route === "/shutdown")) {
     if (route === "/shutdown") {
       const body = snapshot(session.args, session.state, true, { event: "shutdown" });
       body.event = "shutdown";
@@ -1444,24 +1343,12 @@ async function handleHttp(session, req, res) {
     });
     return;
   }
-  if (
-    route === "/state" ||
-    route === "/wait" ||
-    route === "/move" ||
-    route === "/seat" ||
-    route === "/config" ||
-    route === "/session" ||
-    route === "/games" ||
-    route === "/surrender" ||
-    route === "/rematch" ||
-    route === "/shutdown"
-  ) {
+  if (route === "/state" || route === "/wait" || route === "/move" || route === "/seat" || route === "/config" || route === "/session" || route === "/games" || route === "/surrender" || route === "/rematch" || route === "/shutdown") {
     sendJson(res, 405, { ok: false, error: "method not allowed" });
     return;
   }
   sendJson(res, 404, { ok: false, error: "not found" });
 }
-
 function listenOnFreePort(server, startPort) {
   return new Promise((resolve, reject) => {
     let port = startPort;
@@ -1483,7 +1370,6 @@ function listenOnFreePort(server, startPort) {
     server.listen(port, "127.0.0.1");
   });
 }
-
 function listenAndServe(session, announce) {
   const server = http.createServer((req, res) => {
     handleHttp(session, req, res).catch((err) => {
@@ -1495,8 +1381,8 @@ function listenAndServe(session, announce) {
   server.requestTimeout = 0;
   server.headersTimeout = 0;
   server.timeout = 0;
-  server.keepAliveTimeout = 5000;
-  httpServer = server;
+  server.keepAliveTimeout = 5e3;
+  runtime.httpServer = server;
   return listenOnFreePort(server, session.args.port).then((port) => {
     const base = `http://127.0.0.1:${port}`;
     session.state.listenPort = port;
@@ -1505,20 +1391,7 @@ function listenAndServe(session, announce) {
   });
 }
 
-function fail(message) {
-  writeLine({
-    event: /timeout/i.test(message) ? "timeout" : "error",
-    ok: false,
-    error: message,
-    you: null,
-    lastOpponentMove: null,
-    legalActions: [],
-    turn: null,
-    roomCode: null,
-  });
-  process.stdout.write("", () => process.exit(1));
-}
-
+// agent-clients/node/main.mjs
 async function main() {
   const args = parseArgs(process.argv);
   if (args.help) {
@@ -1535,7 +1408,7 @@ async function main() {
       emit(args, session.state, "listening", {
         ok: true,
         port: session.state.listenPort,
-        base: session.state.listenBase,
+        base: session.state.listenBase
       });
     }
   } catch (err) {
@@ -1546,8 +1419,10 @@ async function main() {
     shutdown(1);
   }
 }
-
 main().catch((err) => {
   const message = err instanceof Error ? err.message : String(err);
   fail(message);
 });
+export {
+  main
+};

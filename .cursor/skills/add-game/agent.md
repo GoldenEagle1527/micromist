@@ -4,7 +4,7 @@
 
 约定原文：[agent-play.mdc](../../rules/agent-play.mdc)。
 
-不要改 `public/agent-clients/server.mjs` / `server.py`。默认动作是 `move`，payload 为 `{row,col}` 或 `{index}`，且必须出现在 `legalActions`。新动作类型先问用户。
+不要改 `public/agent-clients/server.mjs` / `server.py`（生成物）。默认动作是 `move`，payload 为 `{row,col}` 或 `{index}`，且必须出现在 `legalActions`。新动作类型先问用户。客户端源码在 `agent-clients/node/` 与 `agent-clients/python/`，改完跑 `npm run build:agent-clients`。
 
 不要在游戏设置页放「复制给 AI」的提示。入口只有首页卡片 → `/agent`。
 

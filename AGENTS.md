@@ -100,12 +100,12 @@ src/games/<slug>/play-room.ts     # 有联机才写：?room=、进房、入座�
 
 样板是 `src/games/2048/`。表征测试：`npm run test:session`。棋盘 DOM / 观感仍由测试站验收。
 
+**Agent 客户端（2026-12-07）**：源码拆在 `agent-clients/node/` 与 `agent-clients/python/`（运输 / CLI / 观测协议 / 房间 session / HTTP）。下载入口仍是单文件 `public/agent-clients/server.mjs` 与 `server.py`（`npm run build:agent-clients` 打包）。表征测试：`npm run test:agent-client`。
+
 **下次会话继续拆（本轮不做）**：
 
 | 对象 | 路径 | 为什么还算上帝类 |
 | --- | --- | --- |
-| Agent 客户端 | `public/agent-clients/server.mjs`（~1553 行，`AgentSocket`） | WS、HTTP 邮箱、命令队列、棋规协议挤在一起 |
-| Agent 客户端 | `public/agent-clients/server.py`（~1805 行，`Session`） | 同上 |
 | MCP session | `shared/explosive-chess/mcp-session.ts`（`ExplosiveChessMcpSession`） | 爆炸棋 MCP 协议+状态 |
 | 房间壳 | `worker/multiplayer/base-room.ts`（`GameRoom`） | 棋规已在 adapter；仍兼 HTTP mailbox、WS、入座、persist |
 | 传输客户端 | `src/multiplayer/OnlineRoomClient.ts` | WS + HTTP 回退 + 心跳，偏肥但仍是一条传输线 |

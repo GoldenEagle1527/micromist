@@ -12,7 +12,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build:agent-clients && npm run build && wrangler deploy",
     "check": "tsc -b --pretty false",
     "test:session": "node scripts/lib/bundle-node-test.mjs scripts/session-regression-test.ts node_modules/.cache/session-regression-test.mjs && node node_modules/.cache/session-regression-test.mjs",
     "typecheck": "tsc -b --pretty false",
@@ -21,11 +21,13 @@
     "test:explosive-agent": "esbuild scripts/explosive-chess-agent-observe-test.ts --bundle --platform=node --outfile=node_modules/.cache/ec-agent-observe-test.cjs --log-level=warning && node node_modules/.cache/ec-agent-observe-test.cjs",
     "test:explosive-handoff": "esbuild scripts/explosive-chess-agent-handoff-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/ec-agent-handoff-test.mjs --log-level=warning && node node_modules/.cache/ec-agent-handoff-test.mjs",
     "test:agent": "esbuild scripts/agent-platform-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/agent-platform-test.mjs --log-level=warning && node node_modules/.cache/agent-platform-test.mjs",
+    "build:agent-clients": "node scripts/bundle-agent-clients.mjs",
+    "test:agent-client": "node scripts/lib/bundle-node-test.mjs scripts/agent-client-test.ts node_modules/.cache/agent-client-test.mjs && node node_modules/.cache/agent-client-test.mjs",
     "test:explosive-mcp": "esbuild scripts/explosive-chess-mcp-stdio.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/ec-mcp-stdio.mjs --log-level=warning && esbuild scripts/explosive-chess-mcp-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/ec-mcp-test.mjs --log-level=warning && node node_modules/.cache/ec-mcp-test.mjs",
     "mcp:explosive-chess": "esbuild scripts/explosive-chess-mcp-stdio.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/ec-mcp-stdio.mjs --log-level=warning && node node_modules/.cache/ec-mcp-stdio.mjs",
     "test:room-presence": "esbuild scripts/game-room-presence-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/game-room-presence-test.mjs --log-level=warning && node node_modules/.cache/game-room-presence-test.mjs",
     "cf-typegen": "wrangler types --include-runtime false",
-    "deploy:staging": "npm run build -- --mode staging && node scripts/patch-staging-wrangler.mjs && wrangler deploy"
+    "deploy:staging": "npm run build:agent-clients && npm run build -- --mode staging && node scripts/patch-staging-wrangler.mjs && wrangler deploy"
   },
   "dependencies": {
     "@algorithm.ts/gomoku": "^4.0.5",
