@@ -12,7 +12,10 @@ export type GomokuDict = {
   playBlack: string;
   playWhite: string;
   start: string;
+  newGame: string;
+  continueGame: string;
   backSetup: string;
+  adjustSettings: string;
   undo: string;
   restart: string;
   turnBlack: string;
@@ -25,6 +28,8 @@ export type GomokuDict = {
   draw: string;
   confirmRestartTitle: string;
   confirmRestartBody: string;
+  confirmNewTitle: string;
+  confirmNewBody: string;
   confirmSetupTitle: string;
   confirmSetupBody: string;
   confirmCancel: string;
@@ -106,7 +111,10 @@ export const gomokuZh: GomokuDict = {
   playBlack: "黑棋（先手）",
   playWhite: "白棋（后手）",
   start: "开始",
+  newGame: "新游戏",
+  continueGame: "继续游戏",
   backSetup: "返回设置",
+  adjustSettings: "返回",
   undo: "悔棋",
   restart: "重新开始",
   turnBlack: "轮到黑棋",
@@ -119,6 +127,8 @@ export const gomokuZh: GomokuDict = {
   draw: "和棋",
   confirmRestartTitle: "重新开始？",
   confirmRestartBody: "当前对局进度会清除，棋盘将重新空出。",
+  confirmNewTitle: "开始新一局？",
+  confirmNewBody: "当前棋盘会丢掉。",
   confirmSetupTitle: "返回设置？",
   confirmSetupBody: "当前对局进度会清除，并回到设置页。",
   confirmCancel: "取消",
@@ -201,7 +211,10 @@ export const gomokuEn: GomokuDict = {
   playBlack: "Black (first)",
   playWhite: "White (second)",
   start: "Start",
+  newGame: "New game",
+  continueGame: "Continue game",
   backSetup: "Back to setup",
+  adjustSettings: "Setup",
   undo: "Undo",
   restart: "Restart",
   turnBlack: "Black to move",
@@ -214,6 +227,8 @@ export const gomokuEn: GomokuDict = {
   draw: "Draw",
   confirmRestartTitle: "Restart the match?",
   confirmRestartBody: "The current game will be cleared and the board reset.",
+  confirmNewTitle: "Start a new game?",
+  confirmNewBody: "The current board will be discarded.",
   confirmSetupTitle: "Return to setup?",
   confirmSetupBody: "The current game will be cleared, and you'll go back to setup.",
   confirmCancel: "Cancel",

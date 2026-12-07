@@ -14,6 +14,8 @@ import {
   onDismissDialog,
   onPointClick,
   onUndo,
+  persist,
+  resumeLocal,
   setMenuParam,
   startLocal,
 } from "./play-match";
@@ -46,6 +48,7 @@ class GomokuSession implements GameSession {
   }
 
   destroy(): void {
+    persist(this.s);
     clearAi(this.s);
     leaveRoom(this.s, false);
     destroyGrid(this.s);
@@ -53,7 +56,8 @@ class GomokuSession implements GameSession {
   }
 
   choose(itemId: string): void {
-    if (itemId === "start") startLocal(this.s);
+    if (itemId === "start" || itemId === "new-game") startLocal(this.s);
+    if (itemId === "resume") resumeLocal(this.s);
   }
 
   back(): void {
@@ -61,7 +65,7 @@ class GomokuSession implements GameSession {
       leaveRoom(this.s, true);
       return;
     }
-    goMenu(this.s, true);
+    goMenu(this.s, false);
   }
 
   setParam(id: string, value: string | number): void {
@@ -70,9 +74,13 @@ class GomokuSession implements GameSession {
 
   dispatch(action: GameAction): void {
     const id = action.type === "ui" && typeof action.id === "string" ? action.id : action.type;
-    if (id === "start") {
+    if (id === "start" || id === "new-game") {
       if (this.s.settings.opponent === "online") createRoom(this.s);
       else startLocal(this.s);
+      return;
+    }
+    if (id === "resume") {
+      resumeLocal(this.s);
       return;
     }
     if (id === "create-room") {
@@ -96,7 +104,7 @@ class GomokuSession implements GameSession {
       return;
     }
     if (id === "setup") {
-      goMenu(this.s, true);
+      goMenu(this.s, false);
       return;
     }
     if (id === "surrender") {
