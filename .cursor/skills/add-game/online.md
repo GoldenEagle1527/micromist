@@ -444,7 +444,9 @@ export class FooOnlineClient {
 
 ## 5. session 里接房间
 
-在 `play.ts` 加这些，**不要乐观更新**：点击只 `this.client?.move(index)`，等 `onState` 改 `this.state`。
+房间编排写在 `play-room.ts`（进房 / 入座 / 断线 / `?room=`），不要塞进 `play.ts` 门面，也不要塞进 `online.ts` 线路封装。对照 `src/games/chroma-slide/play-room.ts`（拆完后）或未拆前的滑动色块 `enterRoom`。
+
+**不要乐观更新**：点击只 `client.move(...)`，等 `onState` 改状态。
 
 ### URL
 

@@ -83,3 +83,33 @@ docs/                Agent WebSocket 协议（中英分文件）
 ## Agent 游玩（现状）
 
 入口是首页卡片「跟 AI 玩」→ `/agent`，展示一段可复制文本。官方客户端是 `/agent-clients/server.mjs` 与 `server.py`。游戏列表与规则由 Worker 的 `GET /agent-guide` 提供。协议正文在 `docs/agent-ws-*.md`。
+
+## 上帝类拆分（2026-12-07）
+
+《代码整洁之道》里那种职责堆在一起的类，不是 OOP `extends`。不要抽 `BaseGameSession`。
+
+**本轮**：四款游戏的 `*Session` 拆成门面 + 模块。`play.ts` 只实现 `GameSession` 并转发。
+
+```
+src/games/<slug>/play.ts          # 门面
+src/games/<slug>/play-chrome.ts   # snapshot：菜单 / 顶栏 / 房间条 / 弹层
+src/games/<slug>/play-board.ts    # bindBoard、paint、点击/滑动
+src/games/<slug>/play-match.ts    # 本机开局、AI、成绩、persist
+src/games/<slug>/play-room.ts     # 有联机才写：?room=、进房、入座、断线
+```
+
+样板是 `src/games/2048/`。表征测试：`npm run test:session`。棋盘 DOM / 观感仍由测试站验收。
+
+**下次会话继续拆（本轮不做）**：
+
+| 对象 | 路径 | 为什么还算上帝类 |
+| --- | --- | --- |
+| Agent 客户端 | `public/agent-clients/server.mjs`（~1553 行，`AgentSocket`） | WS、HTTP 邮箱、命令队列、棋规协议挤在一起 |
+| Agent 客户端 | `public/agent-clients/server.py`（~1805 行，`Session`） | 同上 |
+| MCP session | `shared/explosive-chess/mcp-session.ts`（`ExplosiveChessMcpSession`） | 爆炸棋 MCP 协议+状态 |
+| 房间壳 | `worker/multiplayer/base-room.ts`（`GameRoom`） | 棋规已在 adapter；仍兼 HTTP mailbox、WS、入座、persist |
+| 传输客户端 | `src/multiplayer/OnlineRoomClient.ts` | WS + HTTP 回退 + 心跳，偏肥但仍是一条传输线 |
+| 对局壳 / 棋盘 | `src/platform/play/GameShell.tsx`、`grid-board.ts` | 大模块不是 class；拆游戏 session 时不要动 |
+| 各游戏 adapter | `worker/games/*/adapter.ts` | 工厂返回的大对象字面量，不是 class；可后拆闭包 |
+
+拆这些时同样：组合、不抽平台超类；先补表征测试再动。
