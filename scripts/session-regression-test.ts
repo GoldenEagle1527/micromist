@@ -112,6 +112,11 @@ runGame("gomoku", playGomoku.createSession, (session) => {
   const play = session.snapshot();
   c.check(play.phase === "play", "start → play");
   checkIds("play actions", actionIds(play), ["undo", "restart", "setup"]);
+  session.dispatch({ type: "move", index: 112 });
+  session.dispatch({ type: "ui", id: "setup" });
+  checkIds("menu with save", actionIds(session.snapshot()), ["new-game", "resume"]);
+  session.choose("resume");
+  c.check(session.snapshot().phase === "play", "resume → play");
   session.dispatch({ type: "ui", id: "setup" });
   session.setParam("mode", "online");
   const onlineMenu = session.snapshot();
@@ -147,8 +152,8 @@ runGame("explosive", playExplosive.createSession, (session) => {
   session.choose("start");
   const play = session.snapshot();
   c.check(play.phase === "play", "start → play");
-  checkIds("play actions", actionIds(play), ["back-setup", "restart"]);
-  session.dispatch({ type: "ui", id: "back-setup" });
+  checkIds("play actions", actionIds(play), ["setup", "restart"]);
+  session.dispatch({ type: "ui", id: "setup" });
   session.setParam("mode", "online");
   const onlineMenu = session.snapshot();
   checkIds("online menu actions", actionIds(onlineMenu), ["create-room", "join-room"]);

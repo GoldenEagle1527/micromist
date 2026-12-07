@@ -5,7 +5,15 @@
 import type { GameAction, GamePlayModule, GameSession, GameSnapshot, SessionContext } from "../../platform/play";
 import { bindBoard, clearMoveLock, destroyBoard } from "./play-board";
 import { snapshot } from "./play-chrome";
-import { backToSetup, hydrate, restartLocal, setPlayParam, startLocalGame } from "./play-match";
+import {
+  backToSetup,
+  hydrate,
+  persistLocal,
+  restartLocal,
+  resumeLocal,
+  setPlayParam,
+  startLocalGame,
+} from "./play-match";
 import {
   claimSeat,
   createRoom,
@@ -38,6 +46,7 @@ class ExplosiveSession implements GameSession {
   }
 
   destroy(): void {
+    persistLocal(this.s);
     this.s.intentionalLeave = true;
     clearMoveLock(this.s);
     this.s.client?.close();
@@ -47,7 +56,8 @@ class ExplosiveSession implements GameSession {
   }
 
   choose(itemId: string): void {
-    if (itemId === "start") startLocalGame(this.s);
+    if (itemId === "start" || itemId === "new-game") startLocalGame(this.s);
+    if (itemId === "resume") resumeLocal(this.s);
   }
 
   back(): void {
@@ -64,8 +74,12 @@ class ExplosiveSession implements GameSession {
 
   dispatch(action: GameAction): void {
     const id = action.type === "ui" && typeof action.id === "string" ? action.id : action.type;
-    if (id === "start") {
+    if (id === "start" || id === "new-game") {
       startLocalGame(this.s);
+      return;
+    }
+    if (id === "resume") {
+      resumeLocal(this.s);
       return;
     }
     if (id === "dismiss-dialog") {
@@ -75,7 +89,7 @@ class ExplosiveSession implements GameSession {
       restartLocal(this.s);
       return;
     }
-    if (id === "back-setup") {
+    if (id === "setup" || id === "back-setup") {
       backToSetup(this.s);
       return;
     }

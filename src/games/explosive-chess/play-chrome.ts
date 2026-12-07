@@ -62,7 +62,21 @@ export function snapshot(s: ExplosivePlayState): GameSnapshot {
 
 function menuActions(s: ExplosivePlayState, ex: ExplosiveDict): ShellAction[] {
   if (s.settings.opponent !== "online") {
-    return [{ id: "start", label: ex.start, kind: "primary" }];
+    if (!s.pendingRestore) return [{ id: "start", label: ex.start, kind: "primary" }];
+    return [
+      {
+        id: "new-game",
+        label: ex.newGame,
+        kind: "ghost",
+        confirm: {
+          title: ex.confirmNewTitle,
+          body: ex.confirmNewBody,
+          ok: ex.confirmOk,
+          cancel: ex.confirmCancel,
+        },
+      },
+      { id: "resume", label: ex.continueGame, kind: "primary" },
+    ];
   }
   const actions: ShellAction[] = [];
   const busy = s.onlinePhase === "connecting" || s.onlinePhase === "reconnecting";
@@ -207,7 +221,7 @@ function paramFields(s: ExplosivePlayState, ex: ExplosiveDict): ParamField[] {
 
 function playSnapshot(s: ExplosivePlayState, ex: ExplosiveDict): GameSnapshot {
   const online = s.settings.opponent === "online";
-  const actions: ShellAction[] = [{ id: "back-setup", label: ex.backSetup, kind: "ghost" }];
+  const actions: ShellAction[] = [{ id: "setup", label: ex.adjustSettings, kind: "ghost" }];
   if (!online) {
     actions.push({ id: "restart", label: ex.restart, kind: "ghost" });
   } else if (s.onlinePhase === "reconnecting" || s.onlinePhase === "idle") {
