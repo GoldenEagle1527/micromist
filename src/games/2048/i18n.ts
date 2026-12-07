@@ -3,13 +3,12 @@ export type Game2048Dict = {
   setupHint: string;
   start: string;
   newGame: string;
+  continueGame: string;
   adjustSettings: string;
   playAgain: string;
   continuePlay: string;
   confirmNewTitle: string;
   confirmNewBody: string;
-  confirmSetupTitle: string;
-  confirmSetupBody: string;
   confirmCancel: string;
   confirmOk: string;
   winModalTitle: string;
@@ -55,13 +54,12 @@ export const game2048En: Game2048Dict = {
     "Slide tiles with arrow keys, WASD, or a swipe. Matching numbers merge. Reach 2048 — you can keep going after that.",
   start: "Start",
   newGame: "New game",
+  continueGame: "Continue game",
   adjustSettings: "Setup",
   playAgain: "Play again",
   continuePlay: "Keep going",
   confirmNewTitle: "Start a new game?",
   confirmNewBody: "The current board will be discarded.",
-  confirmSetupTitle: "Back to setup?",
-  confirmSetupBody: "Leave this board and return to the start screen.",
   confirmCancel: "Cancel",
   confirmOk: "Confirm",
   winModalTitle: "You reached 2048",
@@ -91,14 +89,13 @@ export const game2048Zh: Game2048Dict = {
   setupHint:
     "用方向键、WASD 或在棋盘上滑动。相同数字相撞会合成为两倍。合成 2048 即过关，之后还可以继续玩。",
   start: "开始游戏",
-  newGame: "新一局",
+  newGame: "新游戏",
+  continueGame: "继续游戏",
   adjustSettings: "返回",
   playAgain: "再来一局",
   continuePlay: "继续玩",
   confirmNewTitle: "开始新一局？",
   confirmNewBody: "当前棋盘会丢掉。",
-  confirmSetupTitle: "返回开始页？",
-  confirmSetupBody: "将离开当前对局并回到说明页。",
   confirmCancel: "取消",
   confirmOk: "确定",
   winModalTitle: "合成 2048",

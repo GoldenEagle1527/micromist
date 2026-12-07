@@ -8,19 +8,23 @@ import type {
 } from "../../platform/play";
 import { createGridBoard, type GridBoard, type GridCellPaint } from "../../platform/play/grid-board";
 import boardCss from "./board-cells.css?raw";
-import { clearLocalProgress, loadLocalProgress, saveLocalProgress } from "../local-persist";
 import {
   SIZE,
   keyToDir,
   maxTile,
   move,
   newGame,
-  parseState,
   tileClass,
   type Dir,
   type GameState,
 } from "./engine";
 import { game2048En, game2048Zh, type Game2048Dict } from "./i18n";
+import {
+  clearUnfinishedProgress,
+  loadUnfinishedProgress,
+  menuActions,
+  saveUnfinishedProgress,
+} from "./progress";
 import {
   liveBestFromScore,
   loadScores,
@@ -29,14 +33,6 @@ import {
   type Game2048Scores,
 } from "./scores";
 
-type Persist = {
-  screen: "playing";
-  state: GameState;
-  wonDialogShown: boolean;
-  startedAt: number | null;
-};
-
-const SLUG = "2048";
 const CHROME_SCORE = "#f2b179";
 const CHROME_BEST = "#edc22e";
 const SWIPE_MIN = 36;
@@ -97,16 +93,18 @@ class Game2048Session implements GameSession {
   }
 
   destroy(): void {
+    this.persist();
     this.listeners.clear();
     this.destroyGrid();
   }
 
   choose(itemId: string): void {
-    if (itemId === "start") this.startLocal();
+    if (itemId === "start" || itemId === "new-game") this.startLocal();
+    if (itemId === "resume") this.resumeLocal();
   }
 
   back(): void {
-    this.goMenu(true);
+    this.goMenu(false);
   }
 
   setParam(id: string, value: string | number): void {
@@ -116,16 +114,16 @@ class Game2048Session implements GameSession {
 
   dispatch(action: GameAction): void {
     const id = action.type === "ui" && typeof action.id === "string" ? action.id : action.type;
-    if (id === "start") {
+    if (id === "start" || id === "new-game" || id === "play-again") {
       this.startLocal();
       return;
     }
-    if (id === "new-game" || id === "play-again") {
-      this.startLocal();
+    if (id === "resume") {
+      this.resumeLocal();
       return;
     }
     if (id === "setup") {
-      this.goMenu(true);
+      this.goMenu(false);
       return;
     }
     if (id === "dismiss-win" || id === "dismiss-dialog" || id === "continue") {
@@ -170,7 +168,7 @@ class Game2048Session implements GameSession {
         phase: "menu",
         title: ch.setupTitle,
         hint: ch.setupHint,
-        actions: [{ id: "start", label: ch.start, kind: "primary" }],
+        actions: menuActions(ch),
         records: this.records(ch),
       };
     }
@@ -203,12 +201,6 @@ class Game2048Session implements GameSession {
           label: ch.adjustSettings,
           kind: "ghost",
           disabled: Boolean(this.dialog),
-          confirm: {
-            title: ch.confirmSetupTitle,
-            body: ch.confirmSetupBody,
-            ok: ch.confirmOk,
-            cancel: ch.confirmCancel,
-          },
         },
       ],
       dialog: this.dialog,
@@ -390,6 +382,7 @@ class Game2048Session implements GameSession {
       ...(this.state.won ? { won: true } : {}),
     });
     this.scores = scores;
+    clearUnfinishedProgress();
     const ch = dict(this.ctx.locale);
     this.dialog = {
       id: "over",
@@ -415,7 +408,25 @@ class Game2048Session implements GameSession {
     this.emit();
   }
 
+  private resumeLocal(): void {
+    const data = loadUnfinishedProgress();
+    if (!data) {
+      this.emit();
+      return;
+    }
+    this.state = data.state;
+    this.merged = new Set();
+    this.spawnIndex = null;
+    this.dialog = undefined;
+    this.wonDialogShown = data.wonDialogShown;
+    this.recordedOver = false;
+    this.startedAt = data.startedAt;
+    this.phase = "play";
+    this.emit();
+  }
+
   private goMenu(clearProgress: boolean): void {
+    if (!clearProgress) this.persist();
     this.phase = "menu";
     this.state = null;
     this.merged = new Set();
@@ -425,36 +436,17 @@ class Game2048Session implements GameSession {
     this.recordedOver = false;
     this.startedAt = null;
     this.scores = loadScores();
-    if (clearProgress) clearLocalProgress(SLUG);
+    if (clearProgress) clearUnfinishedProgress();
     this.emit();
   }
 
   private hydrate(): void {
-    const data = loadLocalProgress<Persist>(SLUG);
-    if (!data || data.screen !== "playing") return;
-    const state = parseState(data.state);
-    if (!state) return;
-    this.state = state;
-    this.wonDialogShown = data.wonDialogShown === true || state.won;
-    this.recordedOver = state.over;
-    this.startedAt = typeof data.startedAt === "number" ? data.startedAt : null;
-    this.phase = "play";
-    const ch = dict(this.ctx.locale);
-    if (state.over) {
-      this.dialog = {
-        id: "over",
-        title: ch.overModalTitle,
-        body: ch.overMessage(state.score),
-        ok: ch.playAgain,
-        cancel: ch.confirmCancel,
-        actionId: "play-again",
-      };
-    }
+    loadUnfinishedProgress();
   }
 
   private persist(): void {
     if (this.phase !== "play" || !this.state) return;
-    saveLocalProgress<Persist>(SLUG, {
+    saveUnfinishedProgress({
       screen: "playing",
       state: this.state,
       wonDialogShown: this.wonDialogShown,
