@@ -102,11 +102,12 @@ src/games/<slug>/play-room.ts     # 有联机才写：?room=、进房、入座�
 
 **Agent 客户端（2026-12-07）**：源码拆在 `agent-clients/node/` 与 `agent-clients/python/`（运输 / CLI / 观测协议 / 房间 session / HTTP）。下载入口仍是单文件 `public/agent-clients/server.mjs` 与 `server.py`（`npm run build:agent-clients` 打包）。表征测试：`npm run test:agent-client`。
 
+**房间壳（2026-12-07）**：`GameRoom` 是 Durable Object 门面。persist / HTTP mailbox / 入座 / 线路 / 断开回收在 `worker/multiplayer/room-*.ts`。表征测试：`npm run test:room-shell` 与 `npm run test:room-presence`。
+
 **下次会话继续拆（本轮不做）**：
 
 | 对象 | 路径 | 为什么还算上帝类 |
 | --- | --- | --- |
-| 房间壳 | `worker/multiplayer/base-room.ts`（`GameRoom`） | 棋规已在 adapter；仍兼 HTTP mailbox、WS、入座、persist |
 | 传输客户端 | `src/multiplayer/OnlineRoomClient.ts` | WS + HTTP 回退 + 心跳，偏肥但仍是一条传输线 |
 | 对局壳 / 棋盘 | `src/platform/play/GameShell.tsx`、`grid-board.ts` | 大模块不是 class；拆游戏 session 时不要动 |
 | 各游戏 adapter | `worker/games/*/adapter.ts` | 工厂返回的大对象字面量，不是 class；可后拆闭包 |
