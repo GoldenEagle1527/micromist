@@ -8,7 +8,7 @@ alwaysApply: false
 
 入口是首页卡片「跟 AI 玩」→ `/agent`，展示一段可复制文本。不要再在各游戏设置页里放复制提示。提示词只说明如何下载与使用，不限制、也不引导 AI 怎么选着。
 
-- 官方客户端一份：`/agent-clients/server.mjs` 与 `server.py`。先在 `127.0.0.1` 监听（默认 18780，占用则依次加一），`GET /games` 拉列表，问用户玩哪一款，再 `GET /games/<slug>` 拉规则，然后 `POST /session` 连房。底层仍是房间 WebSocket。
+- 官方客户端一份。源码在 `agent-clients/node/` 与 `agent-clients/python/`；下载入口仍是 `/agent-clients/server.mjs` 与 `server.py`（`npm run build:agent-clients` 打包）。不要只改打包后的单文件。先在 `127.0.0.1` 监听（默认 18780，占用则依次加一），`GET /games` 拉列表，问用户玩哪一款，再 `GET /games/<slug>` 拉规则，然后 `POST /session` 连房。底层仍是房间 WebSocket。
 - 游戏列表与规则的权威在站点：`GET /agent-guide`（`Accept: application/json` 给机器）和 `GET /agent-guide/<slug>`。协议正文在 `docs/agent-ws-*.md`（中英分文件）。
 - 盘面必须是结构化观测（含 `legalActions`），不要让 Agent 靠截图下棋。
 - 交给人类复制给 AI 的提示词与指南必须中英分版，随站点当前语言只出对应语言，不要中英混在同一段。指南由 Worker 提供，不能落到 SPA 壳（`/agent` 页只给人看提示词）。

@@ -52,13 +52,13 @@
 
 ```
 src/                 React SPA（壳、首页、/play、i18n、主题）
-src/games/<slug>/    各游戏客户端；登记在 src/games/catalog.ts
+src/games/<slug>/    各游戏客户端（play.ts + play-*.ts）；登记在 catalog.ts
 src/pages/           HomePage、PlayPage、AgentPage（/agent）
-src/multiplayer/     共用房间客户端 OnlineRoomClient
-src/platform/play/   通用 GameShell（PlayPage 只挂这个壳）
-worker/              Worker 入口、GameRoom、各游戏 adapter 门面（adapter-state / match / view）
+src/multiplayer/     OnlineRoomClient + client-*.ts
+src/platform/play/   GameShell + shell-*.ts；createGridBoard + grid-*.ts
+worker/              Worker 入口、GameRoom + room-*.ts、各游戏 adapter-*.ts
 shared/              SPA 与 Worker 共用的纯逻辑（棋规等）
-public/agent-clients/  官方 Node/Python HTTP 客户端
+agent-clients/       官方客户端源码（打包到 public/agent-clients/）
 docs/                Agent WebSocket 协议（中英分文件）
 ```
 
@@ -82,30 +82,4 @@ MCP 代码与 `ExplosiveChessMcp` 绑定已删（migration `v3` `deleted_classes
 
 ## Agent 游玩（现状）
 
-入口是首页卡片「跟 AI 玩」→ `/agent`，展示一段可复制文本。官方客户端是 `/agent-clients/server.mjs` 与 `server.py`。游戏列表与规则由 Worker 的 `GET /agent-guide` 提供。协议正文在 `docs/agent-ws-*.md`。
-
-## 上帝类拆分（2026-12-07）
-
-《代码整洁之道》里那种职责堆在一起的类，不是 OOP `extends`。不要抽 `BaseGameSession`。
-
-**本轮**：四款游戏的 `*Session` 拆成门面 + 模块。`play.ts` 只实现 `GameSession` 并转发。
-
-```
-src/games/<slug>/play.ts          # 门面
-src/games/<slug>/play-chrome.ts   # snapshot：菜单 / 顶栏 / 房间条 / 弹层
-src/games/<slug>/play-board.ts    # bindBoard、paint、点击/滑动
-src/games/<slug>/play-match.ts    # 本机开局、AI、成绩、persist
-src/games/<slug>/play-room.ts     # 有联机才写：?room=、进房、入座、断线
-```
-
-样板是 `src/games/2048/`。表征测试：`npm run test:session`。棋盘 DOM / 观感仍由测试站验收。
-
-**Agent 客户端（2026-12-07）**：源码拆在 `agent-clients/node/` 与 `agent-clients/python/`（运输 / CLI / 观测协议 / 房间 session / HTTP）。下载入口仍是单文件 `public/agent-clients/server.mjs` 与 `server.py`（`npm run build:agent-clients` 打包）。表征测试：`npm run test:agent-client`。
-
-**房间壳（2026-12-07）**：`GameRoom` 是 Durable Object 门面。persist / HTTP mailbox / 入座 / 线路 / 断开回收在 `worker/multiplayer/room-*.ts`。表征测试：`npm run test:room-shell` 与 `npm run test:room-presence`。
-
-**传输客户端（2026-12-07）**：`OnlineRoomClient` 是门面。URL / player id / dispatch / WS / HTTP / send / join 在 `src/multiplayer/client-*.ts`。表征测试：`npm run test:room-client`。
-
-**对局壳 / 棋盘（2026-12-07）**：`GameShell` 是门面。session 加载、昵称/确认/复制、菜单与房间视图在 `src/platform/play/shell-*.ts(x)`。`createGridBoard` 是门面；主题 / 绘制 / 视口 / 手势在 `grid-theme.ts`、`grid-paint.ts`、`grid-view.ts`、`grid-gestures.ts`，状态袋是 `grid-core.ts`。表征测试：`npm run test:play-shell` 与 `npm run test:grid-board`。棋盘 DOM / 观感仍由测试站验收。
-
-**游戏 adapter（2026-12-07）**：`createXxxAdapter` 是门面。配置/hydrate 在 `adapter-state.ts`，开局与着法在 `adapter-match.ts`，joined / 观测 / `your_turn` 在 `adapter-view.ts`。不抽平台 `BaseAdapter`。表征测试：`npm run test:adapter`。
+入口是首页卡片「跟 AI 玩」→ `/agent`，展示一段可复制文本。官方客户端源码在 `agent-clients/`，下载入口是 `/agent-clients/server.mjs` 与 `server.py`。游戏列表与规则由 Worker 的 `GET /agent-guide` 提供。协议正文在 `docs/agent-ws-*.md`。

@@ -1,12 +1,12 @@
 ---
 description: 共用棋盘壳 createGridBoard 的约定。新增或改棋盘游戏、格子外观、bindBoard、grid-board 时使用。不要给格子加绘制字段或第二套棋盘。
-globs: src/platform/play/grid-board.ts,src/platform/play/grid-board-shadow.css,src/platform/play/game-shell.css,src/games/**/*.ts,src/games/**/*.css
+globs: src/platform/play/grid-*.ts,src/platform/play/grid-board-shadow.css,src/platform/play/game-shell.css,src/games/**/*.ts,src/games/**/*.css
 alwaysApply: false
 ---
 
 # 棋盘壳
 
-只有一套棋盘：`src/platform/play/grid-board.ts`。`GameShell` / `PlayPage` 不按 slug 分支。新游戏不要做第二种棋盘、不要 canvas、不要给 `GridCellPaint` 加字段。
+只有一套棋盘：`src/platform/play/grid-board.ts` 的 `createGridBoard`（门面）。主题 / 绘制 / 视口 / 手势在同目录 `grid-theme.ts`、`grid-paint.ts`、`grid-view.ts`、`grid-gestures.ts`，状态袋是 `grid-core.ts`。不要把新职责堆回 `grid-board.ts`。`GameShell` / `PlayPage` 不按 slug 分支。新游戏不要做第二种棋盘、不要 canvas、不要给 `GridCellPaint` 加字段。
 
 ## 分工
 
