@@ -1,7 +1,9 @@
 import { roomIdForGame } from "../../../shared/multiplayer";
 import type { GamePreview } from "../../platform/play";
+import { scoreRecordsPane } from "../local-scores";
 import { chromaEn, chromaZh } from "./i18n";
 import { loadUnfinishedProgress, menuActions } from "./progress";
+import { formatRun, loadScores } from "./scores";
 
 /** Keep in sync with shared/chroma-slide/engine PRESETS labels only — not the puzzle runtime. */
 const PRESET_META = {
@@ -52,13 +54,11 @@ export const preview: GamePreview = (ctx) => {
       ],
     },
     actions: menuActions(ch),
-    records: {
+    records: scoreRecordsPane(loadScores(), {
       title: ch.historyTitle,
-      empty: ch.emptyHistory,
-      groups: [
-        { id: "best", label: ch.bestLabel, rows: [] },
-        { id: "recent", label: ch.recentLabel, rows: [] },
-      ],
-    },
+      bestLabel: ch.bestLabel,
+      recentLabel: ch.recentLabel,
+      format: (run) => formatRun(run, ch),
+    }),
   };
 };

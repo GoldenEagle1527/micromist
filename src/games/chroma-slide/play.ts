@@ -36,7 +36,8 @@ import {
 } from "../../multiplayer/OnlineRoomClient";
 import { playUrl, roomIdForGame } from "../../../shared/multiplayer";
 import type { ChromaPublicState } from "../../../shared/chroma-slide/observe";
-import { loadScores, recordWin, type ChromaRunRecord, type ChromaScores } from "./scores";
+import { scoreRecordsPane } from "../local-scores";
+import { formatRun, loadScores, recordWin, type ChromaScores } from "./scores";
 import "./chroma-slide.css";
 
 type You = { playerId: string; seat: Seat; name?: string };
@@ -347,30 +348,12 @@ class ChromaSession implements GameSession {
   }
 
   private records(ch: ChromaDict): GameSnapshot["records"] {
-    const row = (run: ChromaRunRecord, id: string, badge?: string) => ({
-      id,
-      title: `${ch.stepsCount(run.steps)} · ${presetTitle(ch, run.preset).split(" · ")[0]}`,
-      meta: [ch.playedAt(run.at), run.durationMs != null ? ch.durationLabel(run.durationMs) : ""]
-        .filter(Boolean)
-        .join(" · "),
-      badge,
-    });
-    return {
+    return scoreRecordsPane(this.scores, {
       title: ch.historyTitle,
-      empty: ch.emptyHistory,
-      groups: [
-        {
-          id: "best",
-          label: ch.bestLabel,
-          rows: this.scores.best ? [row(this.scores.best, `best-${this.scores.best.at}`, ch.bestLabel)] : [],
-        },
-        {
-          id: "recent",
-          label: ch.recentLabel,
-          rows: this.scores.recent.map((run) => row(run, `${run.at}-${run.steps}-${run.preset}`)),
-        },
-      ],
-    };
+      bestLabel: ch.bestLabel,
+      recentLabel: ch.recentLabel,
+      format: (run) => formatRun(run, ch),
+    });
   }
 
   private roomSnapshot(ch: ChromaDict): GameSnapshot {
