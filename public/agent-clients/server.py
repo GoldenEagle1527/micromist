@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Generated from agent-clients/python. Edit those files, then npm run build:agent-clients.
 """Official explosive-chess client. No chess strength.
 
 One process joins the room WebSocket, then listens on 127.0.0.1 at an
@@ -113,7 +114,6 @@ class TransportError(Exception):
 
 class CliError(Exception):
     pass
-
 
 class WsClient(object):
     def __init__(self, url, timeout):
@@ -389,7 +389,6 @@ def _would_block(exc):
         return True
     err = getattr(exc, "errno", None)
     return err in (getattr(socket, "EAGAIN", 11), getattr(socket, "EWOULDBLOCK", 11))
-
 
 def player_id_file():
     base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
@@ -749,7 +748,6 @@ def maybe_config(client, joined, config):
         body = msg.get("payload") if isinstance(msg.get("payload"), dict) else {}
         raise CliError(str(body.get("message") or "set_config failed"))
 
-
 def blank_state(args):
     return {
         "roomCode": args.code or None,
@@ -958,7 +956,6 @@ def _copy_action(action):
     if isinstance(action, dict):
         return dict(action)
     return action
-
 
 class Session(object):
     def __init__(self, client, args, state):
@@ -1493,7 +1490,6 @@ class Session(object):
                 self.client.close()
         raise SystemExit(self.exit_code)
 
-
 def bind_free(handler, start_port):
     last = start_port + PORT_SPAN
     for port in range(start_port, last):
@@ -1713,7 +1709,6 @@ def make_handler(session):
                     pass
 
     return Handler
-
 
 def startup_emit(args, state, event, extra=None):
     extra = extra or {}
