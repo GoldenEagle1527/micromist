@@ -1,6 +1,8 @@
 import type { GamePreview } from "../../platform/play";
+import { scoreRecordsPane } from "../local-scores";
 import { game2048En, game2048Zh } from "./i18n";
 import { menuActions } from "./progress";
+import { formatRun, loadScores } from "./scores";
 
 /** Sync first-paint snapshot for the generic shell. Keep this file free of the session runtime. */
 export const preview: GamePreview = (ctx) => {
@@ -10,13 +12,11 @@ export const preview: GamePreview = (ctx) => {
     title: ch.setupTitle,
     hint: ch.setupHint,
     actions: menuActions(ch),
-    records: {
+    records: scoreRecordsPane(loadScores(), {
       title: ch.historyTitle,
-      empty: ch.emptyHistory,
-      groups: [
-        { id: "best", label: ch.bestLabel, rows: [] },
-        { id: "recent", label: ch.recentLabel, rows: [] },
-      ],
-    },
+      bestLabel: ch.bestLabel,
+      recentLabel: ch.recentLabel,
+      format: (run) => formatRun(run, ch),
+    }),
   };
 };

@@ -18,7 +18,6 @@ export type Game2048Dict = {
   historyTitle: string;
   bestLabel: string;
   recentLabel: string;
-  emptyHistory: string;
   playedAt: (at: number) => string;
   durationLabel: (ms: number) => string;
   scoreCount: (score: number) => string;
@@ -69,7 +68,6 @@ export const game2048En: Game2048Dict = {
   historyTitle: "Score history",
   bestLabel: "Best",
   recentLabel: "Recent",
-  emptyHistory: "No finished games yet — play a round to see history here.",
   playedAt: (at) =>
     new Date(at).toLocaleString("en-US", {
       month: "short",
@@ -105,7 +103,6 @@ export const game2048Zh: Game2048Dict = {
   historyTitle: "成绩记录",
   bestLabel: "最高分",
   recentLabel: "最近",
-  emptyHistory: "还没有终局记录，打完一局后会显示在这里。",
   playedAt: (at) =>
     new Date(at).toLocaleString("zh-CN", {
       year: "numeric",
