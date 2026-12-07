@@ -24,6 +24,7 @@
     "build:agent-clients": "node scripts/bundle-agent-clients.mjs",
     "test:agent-client": "node scripts/lib/bundle-node-test.mjs scripts/agent-client-test.ts node_modules/.cache/agent-client-test.mjs && node node_modules/.cache/agent-client-test.mjs",
     "test:room-presence": "esbuild scripts/game-room-presence-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/game-room-presence-test.mjs --log-level=warning && node node_modules/.cache/game-room-presence-test.mjs",
+    "test:adapter": "esbuild scripts/game-adapter-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/game-adapter-test.mjs --log-level=warning && node node_modules/.cache/game-adapter-test.mjs",
     "test:room-shell": "esbuild scripts/game-room-shell-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/game-room-shell-test.mjs --log-level=warning && node node_modules/.cache/game-room-shell-test.mjs",
     "test:room-client": "esbuild scripts/online-room-client-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/online-room-client-test.mjs --log-level=warning && node node_modules/.cache/online-room-client-test.mjs",
     "test:play-shell": "esbuild scripts/play-shell-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/play-shell-test.mjs --log-level=warning && node node_modules/.cache/play-shell-test.mjs",

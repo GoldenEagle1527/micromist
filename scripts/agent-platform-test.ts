@@ -100,7 +100,7 @@ c.section("local client");
 
 c.section("gomoku observation");
 {
-  const adapterSrc = readFileSync("worker/games/gomoku/adapter.ts", "utf8");
+  const adapterSrc = readFileSync("worker/games/gomoku/adapter-view.ts", "utf8");
   c.check(adapterSrc.includes("legalActions"), "gomoku adapter sends legalActions");
 }
 

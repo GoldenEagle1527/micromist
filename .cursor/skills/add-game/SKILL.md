@@ -140,7 +140,7 @@ this.grid.surface.onclick = (e) => {
 要点：
 
 - 棋规搬到 `shared/<slug>/`，`src/games/<slug>/engine.ts` 只 `export * from "../../../shared/<slug>/engine"`。Worker **禁止** import `src/`。
-- adapter + `register.ts`，并在 `worker/game-room.ts` 加一行 import。不要新 DO。
+- adapter 门面 + `adapter-state.ts` / `adapter-match.ts` / `adapter-view.ts` + `register.ts`，并在 `worker/game-room.ts` 加一行 import。不要新 DO。不要抽 `BaseAdapter`。
 - 座位只用 `red` / `blue` / `player` / `spectator`。棋色叫法在 UI / adapter 里映射（五子：`red`=黑、`blue`=白）。
 - 分享链接：`/play/<slug>?room=<slug>:<code>`。建房后规则冻结。进房默认观战，`claim_seat` 入座，坐满（或单人座 `player` 入座）开局。
 - 客户端包 `OnlineRoomClient`，服务端权威，不做乐观更新。联机不写 local persist。
@@ -177,7 +177,7 @@ this.grid.surface.onclick = (e) => {
 | 单机 session 编译不过 | `src/games/2048/play.ts`（无房间）或 `src/games/gomoku/play.ts`（有菜单参数） |
 | 格子外观 | `src/games/gomoku/board-cells.css`（棋子）或 `src/games/2048/board-cells.css`（数字） |
 | 成绩面板 | `src/games/2048/scores.ts` |
-| 两人对战房间 | `src/games/gomoku/online.ts` + `worker/games/gomoku/adapter.ts` |
-| 单人谜题房间 | `worker/games/chroma-slide/adapter.ts` |
+| 两人对战房间 | `src/games/gomoku/online.ts` + `worker/games/gomoku/adapter*.ts` |
+| 单人谜题房间 | `worker/games/chroma-slide/adapter*.ts` |
 | Agent 观测 | `shared/chroma-slide/observe.ts` |
 | Agent 协议正文语气 | `docs/agent-ws-gomoku.zh.md` |
