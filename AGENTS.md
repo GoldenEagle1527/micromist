@@ -104,11 +104,12 @@ src/games/<slug>/play-room.ts     # 有联机才写：?room=、进房、入座�
 
 **房间壳（2026-12-07）**：`GameRoom` 是 Durable Object 门面。persist / HTTP mailbox / 入座 / 线路 / 断开回收在 `worker/multiplayer/room-*.ts`。表征测试：`npm run test:room-shell` 与 `npm run test:room-presence`。
 
+**传输客户端（2026-12-07）**：`OnlineRoomClient` 是门面。URL / player id / dispatch / WS / HTTP / send / join 在 `src/multiplayer/client-*.ts`。表征测试：`npm run test:room-client`。
+
 **下次会话继续拆（本轮不做）**：
 
 | 对象 | 路径 | 为什么还算上帝类 |
 | --- | --- | --- |
-| 传输客户端 | `src/multiplayer/OnlineRoomClient.ts` | WS + HTTP 回退 + 心跳，偏肥但仍是一条传输线 |
 | 对局壳 / 棋盘 | `src/platform/play/GameShell.tsx`、`grid-board.ts` | 大模块不是 class；拆游戏 session 时不要动 |
 | 各游戏 adapter | `worker/games/*/adapter.ts` | 工厂返回的大对象字面量，不是 class；可后拆闭包 |
 
