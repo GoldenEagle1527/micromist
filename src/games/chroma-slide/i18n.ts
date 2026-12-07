@@ -93,7 +93,7 @@ export const chromaEn: ChromaDict = {
   colors: "colors",
   presetBlurb: (size, colors, side) =>
     `${size}×${size} board · ${colors} colors · each forms a ${side}×${side} square`,
-  start: "Start",
+  start: "Start game",
   newGame: "New game",
   continueGame: "Continue game",
   backSetup: "← Setup",
@@ -102,7 +102,7 @@ export const chromaEn: ChromaDict = {
     "Click a tile on the empty cell's row or column to slide. Goal: each color forms one solid square (empty may sit inside a block).",
   winMessage: (steps) => `Cleared in ${steps} steps!`,
   reshuffle: "Shuffle",
-  adjustSettings: "Setup",
+  adjustSettings: "Back",
   playAgain: "Play again",
   confirmReshuffleTitle: "Shuffle again?",
   confirmReshuffleBody: "Steps reset to zero and the board is randomized.",

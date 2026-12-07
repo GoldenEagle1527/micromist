@@ -51,10 +51,10 @@ export const game2048En: Game2048Dict = {
   setupTitle: "2048",
   setupHint:
     "Slide tiles with arrow keys, WASD, or a swipe. Matching numbers merge. Reach 2048 — you can keep going after that.",
-  start: "Start",
+  start: "Start game",
   newGame: "New game",
   continueGame: "Continue game",
-  adjustSettings: "Setup",
+  adjustSettings: "Back",
   playAgain: "Play again",
   continuePlay: "Keep going",
   confirmNewTitle: "Start a new game?",

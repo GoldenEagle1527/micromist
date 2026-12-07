@@ -31,6 +31,7 @@ import { clearLocalProgress } from "../local-persist";
 import {
   SOLO_PROGRESS_SLUG,
   clampExplosionDelay,
+  loadSoloPersist,
   persistSoloProgress,
   saveSettings,
   type OpponentMode,
@@ -170,6 +171,12 @@ export function mountLocalBoard(s: ExplosivePlayState): void {
   }
 }
 
+export function persistLocal(s: ExplosivePlayState): void {
+  if (s.settings.opponent === "online" || !s.game) return;
+  persistSoloProgress(s.settings, s.game, s.localSession);
+  s.pendingRestore = loadSoloPersist("");
+}
+
 export function startLocalGame(s: ExplosivePlayState): void {
   clearLocalProgress(SOLO_PROGRESS_SLUG);
   s.pendingRestore = null;
@@ -179,6 +186,33 @@ export function startLocalGame(s: ExplosivePlayState): void {
   s.phase = "play";
   s.localSession += 1;
   s.matchEpoch += 1;
+  emit(s);
+  queueMicrotask(() => {
+    mountLocalBoard(s);
+    emit(s);
+  });
+}
+
+export function resumeLocal(s: ExplosivePlayState): void {
+  const saved = s.pendingRestore ?? loadSoloPersist("");
+  if (!saved) {
+    emit(s);
+    return;
+  }
+  s.pendingRestore = saved;
+  s.settings = {
+    ...s.settings,
+    ...saved.settings,
+    opponent: saved.settings.opponent,
+    explosionDelayMs: clampExplosionDelay(
+      saved.settings.explosionDelayMs ?? s.settings.explosionDelayMs,
+    ),
+  };
+  s.localSession = saved.localSession ?? 0;
+  saveSettings(s.settings);
+  disconnectOnline(s);
+  s.ctx.setSearch(new URLSearchParams(), { replace: true });
+  s.phase = "play";
   emit(s);
   queueMicrotask(() => {
     mountLocalBoard(s);
@@ -196,7 +230,6 @@ export function restartLocal(s: ExplosivePlayState): void {
 }
 
 export function backToSetup(s: ExplosivePlayState): void {
-  destroyBoard(s);
   if (s.settings.opponent === "online") {
     if (s.onlinePhase === "playing" || s.onlinePhase === "over" || s.onlinePhase === "reconnecting") {
       disconnectOnline(s);
@@ -204,9 +237,9 @@ export function backToSetup(s: ExplosivePlayState): void {
       s.roomCode = "";
     }
   } else {
-    clearLocalProgress(SOLO_PROGRESS_SLUG);
-    s.pendingRestore = null;
+    persistLocal(s);
   }
+  destroyBoard(s);
   s.phase = "menu";
   clearMoveLock(s);
   s.gameOver = false;
@@ -260,6 +293,5 @@ export function hydrate(s: ExplosivePlayState): void {
       ),
     };
     s.localSession = s.pendingRestore.localSession ?? 0;
-    s.phase = "play";
   }
 }

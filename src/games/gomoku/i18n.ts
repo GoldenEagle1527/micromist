@@ -12,7 +12,10 @@ export type GomokuDict = {
   playBlack: string;
   playWhite: string;
   start: string;
+  newGame: string;
+  continueGame: string;
   backSetup: string;
+  adjustSettings: string;
   undo: string;
   restart: string;
   turnBlack: string;
@@ -25,6 +28,8 @@ export type GomokuDict = {
   draw: string;
   confirmRestartTitle: string;
   confirmRestartBody: string;
+  confirmNewTitle: string;
+  confirmNewBody: string;
   confirmSetupTitle: string;
   confirmSetupBody: string;
   confirmCancel: string;
@@ -93,7 +98,7 @@ export type GomokuDict = {
 };
 
 export const gomokuZh: GomokuDict = {
-  setupTitle: "对局设置",
+  setupTitle: "五子棋",
   setupHint: "十五路棋盘，黑棋先行。经典模式连五即胜；连战则连五后提子翻子，先达到提子次数者胜。自由五子棋，没有禁手。",
   mode: "对局方式",
   vsAi: "人机对战",
@@ -105,10 +110,13 @@ export const gomokuZh: GomokuDict = {
   yourColor: "你执",
   playBlack: "黑棋（先手）",
   playWhite: "白棋（后手）",
-  start: "开始",
+  start: "开始游戏",
+  newGame: "新游戏",
+  continueGame: "继续游戏",
   backSetup: "返回设置",
+  adjustSettings: "返回",
   undo: "悔棋",
-  restart: "重新开始",
+  restart: "新游戏",
   turnBlack: "轮到黑棋",
   turnWhite: "轮到白棋",
   thinking: "电脑思考中…",
@@ -117,8 +125,10 @@ export const gomokuZh: GomokuDict = {
   youWin: "你赢了",
   youLose: "你输了",
   draw: "和棋",
-  confirmRestartTitle: "重新开始？",
-  confirmRestartBody: "当前对局进度会清除，棋盘将重新空出。",
+  confirmRestartTitle: "开始新一局？",
+  confirmRestartBody: "当前棋盘会丢掉。",
+  confirmNewTitle: "开始新一局？",
+  confirmNewBody: "当前棋盘会丢掉。",
   confirmSetupTitle: "返回设置？",
   confirmSetupBody: "当前对局进度会清除，并回到设置页。",
   confirmCancel: "取消",
@@ -135,7 +145,7 @@ export const gomokuZh: GomokuDict = {
   onlineSetupHint: "创建房间后把链接发给对方，或输入房间码（形如 gomoku:ab12cd）加入。进房先旁观，执黑 / 执白入座后开局。",
   needRoomCode: "请输入有效房间码，例如 gomoku:ab12cd。",
   roomCodeLabel: (code) => `房间 ${code}`,
-  copyLink: "复制邀请链接",
+  copyLink: "复制分享链接",
   linkCopied: "链接已复制",
   copyFailed: "复制失败，请手动复制地址栏链接",
   claimBlack: "执黑",
@@ -187,7 +197,7 @@ export const gomokuZh: GomokuDict = {
 };
 
 export const gomokuEn: GomokuDict = {
-  setupTitle: "Match setup",
+  setupTitle: "Gomoku",
   setupHint:
     "A 15×15 board. Black goes first. Classic mode wins on five in a row; Series mode captures after each five, and the capture target wins. Freestyle, no forbidden moves.",
   mode: "Mode",
@@ -200,10 +210,13 @@ export const gomokuEn: GomokuDict = {
   yourColor: "You play",
   playBlack: "Black (first)",
   playWhite: "White (second)",
-  start: "Start",
+  start: "Start game",
+  newGame: "New game",
+  continueGame: "Continue game",
   backSetup: "Back to setup",
+  adjustSettings: "Back",
   undo: "Undo",
-  restart: "Restart",
+  restart: "New game",
   turnBlack: "Black to move",
   turnWhite: "White to move",
   thinking: "Computer thinking…",
@@ -212,12 +225,14 @@ export const gomokuEn: GomokuDict = {
   youWin: "You win",
   youLose: "You lose",
   draw: "Draw",
-  confirmRestartTitle: "Restart the match?",
-  confirmRestartBody: "The current game will be cleared and the board reset.",
+  confirmRestartTitle: "Start a new game?",
+  confirmRestartBody: "The current board will be discarded.",
+  confirmNewTitle: "Start a new game?",
+  confirmNewBody: "The current board will be discarded.",
   confirmSetupTitle: "Return to setup?",
   confirmSetupBody: "The current game will be cleared, and you'll go back to setup.",
   confirmCancel: "Cancel",
-  confirmOk: "OK",
+  confirmOk: "Confirm",
   boardAria: "Gomoku board",
   emptyAria: (row, col) => `Empty point ${col}${row}`,
   stoneAria: (color, row, col) => `${color} at ${col}${row}`,
@@ -230,7 +245,7 @@ export const gomokuEn: GomokuDict = {
   onlineSetupHint: "Create a room and share the link, or type a room id like gomoku:ab12cd. You enter as a spectator, then sit as Black or White.",
   needRoomCode: "Enter a room id such as gomoku:ab12cd.",
   roomCodeLabel: (code) => `Room ${code}`,
-  copyLink: "Copy invite link",
+  copyLink: "Copy share link",
   linkCopied: "Link copied",
   copyFailed: "Couldn't copy. Paste the address-bar link instead.",
   claimBlack: "Take Black",

@@ -1,7 +1,7 @@
 export type ExplosiveDict = Record<string, string>;
 
 export const explosiveEn: ExplosiveDict = {
-    setupTitle: "Match setup",
+    setupTitle: "Explosive Chess",
     setupHint: "Pick mode and rules, then enter the board. Online: create a room or type a room id like explosive-chess:ab12cd. You enter as a spectator and sit to play.",
     mode: "Mode",
     solo: "Solo",
@@ -28,7 +28,14 @@ export const explosiveEn: ExplosiveDict = {
     myColor: "Your color",
     redFirstSeat: "Red (first)",
     blueSecond: "Blue (second)",
-    start: "Start",
+    start: "Start game",
+    newGame: "New game",
+    continueGame: "Continue game",
+    adjustSettings: "Back",
+    confirmNewTitle: "Start a new game?",
+    confirmNewBody: "The current board will be discarded.",
+    confirmOk: "Confirm",
+    confirmCancel: "Cancel",
     onlineLobby: "Online room",
     onlineConfigLocked: "Set board, rules, and your color below, then create the room. Config is read-only afterward — make a new room to change it.",
     onlineHint:
@@ -49,7 +56,7 @@ export const explosiveEn: ExplosiveDict = {
     turn: "Turn",
     stepsHud: "Steps",
     you: "You",
-    restart: "Restart",
+    restart: "New game",
     reconnect: "Reconnect",
     surrender: "Surrender",
     rematch: "Rematch",
@@ -120,7 +127,7 @@ export const explosiveEn: ExplosiveDict = {
 };
 
 export const explosiveZh: ExplosiveDict = {
-    setupTitle: "对局设置",
+    setupTitle: "爆炸棋",
     setupHint: "先选好模式与规则，再进入棋盘。联机可创建房间，或输入房间码（形如 explosive-chess:ab12cd）加入。先进房旁观，入座后才下棋。",
     mode: "模式",
     solo: "单人",
@@ -148,6 +155,13 @@ export const explosiveZh: ExplosiveDict = {
     redFirstSeat: "红（先手）",
     blueSecond: "蓝（后手）",
     start: "开始游戏",
+    newGame: "新游戏",
+    continueGame: "继续游戏",
+    adjustSettings: "返回",
+    confirmNewTitle: "开始新一局？",
+    confirmNewBody: "当前棋盘会丢掉。",
+    confirmOk: "确定",
+    confirmCancel: "取消",
     onlineLobby: "联机房间",
     onlineConfigLocked: "先在下方选好棋盘、规则和你的颜色，再创建房间；建房后配置只读，改规则请新建房间。",
     onlineHint:
@@ -162,13 +176,13 @@ export const explosiveZh: ExplosiveDict = {
     leaveRoom: "离开房间",
     roomCode: "房间码",
     copyLink: "复制分享链接",
-    linkCopied: "分享链接已复制",
+    linkCopied: "链接已复制",
     leftRoom: "已离开房间",
     backSetup: "← 返回设置",
     turn: "回合",
     stepsHud: "步数",
     you: "你",
-    restart: "重开",
+    restart: "新游戏",
     reconnect: "重新连接",
     surrender: "投降",
     rematch: "再来一局",

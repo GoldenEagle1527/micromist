@@ -2,6 +2,7 @@ import type { GameSnapshot, ParamField, PlayChrome, SessionContext, ShellAction 
 import { isOver, type GameState } from "./engine";
 import { gomokuEn, gomokuZh, type GomokuDict } from "./i18n";
 import { shareUrl } from "./online";
+import { loadUnfinishedProgress } from "./play-match";
 import { isRoomCode, occupant, seatToPlayer, type GomokuPlayState } from "./play-state";
 
 const CHROME_BLACK = "#2b2b30";
@@ -119,18 +120,39 @@ function menuSnapshot(s: GomokuPlayState, g: GomokuDict): GameSnapshot {
         : g.setupHint,
     status: s.joinError || undefined,
     params: { fields },
-    actions: online
-      ? [
-          { id: "create-room", label: g.createRoom, kind: "primary" },
-          {
-            id: "join-room",
-            label: g.joinRoom,
-            kind: "ghost",
-            disabled: !isRoomCode(s.joinCode),
-          },
-        ]
-      : [{ id: "start", label: g.start, kind: "primary" }],
+    actions: online ? onlineMenuActions(s, g) : localMenuActions(g),
   };
+}
+
+function onlineMenuActions(s: GomokuPlayState, g: GomokuDict): ShellAction[] {
+  return [
+    { id: "create-room", label: g.createRoom, kind: "primary" },
+    {
+      id: "join-room",
+      label: g.joinRoom,
+      kind: "ghost",
+      disabled: !isRoomCode(s.joinCode),
+    },
+  ];
+}
+
+function localMenuActions(g: GomokuDict): ShellAction[] {
+  const saved = loadUnfinishedProgress();
+  if (!saved) return [{ id: "start", label: g.start, kind: "primary" }];
+  return [
+    {
+      id: "new-game",
+      label: g.newGame,
+      kind: "ghost",
+      confirm: {
+        title: g.confirmNewTitle,
+        body: g.confirmNewBody,
+        ok: g.confirmOk,
+        cancel: g.confirmCancel,
+      },
+    },
+    { id: "resume", label: g.continueGame, kind: "primary" },
+  ];
 }
 
 function playSnapshot(s: GomokuPlayState, g: GomokuDict): GameSnapshot {
@@ -156,10 +178,9 @@ function playSnapshot(s: GomokuPlayState, g: GomokuDict): GameSnapshot {
     },
     {
       id: "setup",
-      label: g.backSetup,
+      label: g.adjustSettings,
       kind: "ghost",
       disabled: s.thinking,
-      confirm: confirm(g.confirmSetupTitle, g.confirmSetupBody),
     },
   ];
   return {

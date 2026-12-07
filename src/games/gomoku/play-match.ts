@@ -151,6 +151,7 @@ export function doRestart(s: GomokuPlayState): void {
 }
 
 export function goMenu(s: GomokuPlayState, clearProgress: boolean): void {
+  if (!clearProgress) persist(s);
   clearAi(s);
   s.history = [];
   s.phase = "menu";
@@ -178,26 +179,48 @@ export function setMenuParam(s: GomokuPlayState, id: string, value: string | num
   emit(s);
 }
 
-export function hydrate(s: GomokuPlayState): void {
+export function loadUnfinishedProgress(): Persist | null {
   const data = loadLocalProgress<Persist>(SLUG);
   const state = data?.state ? parseState(data.state) : null;
-  if (!data || data.screen !== "playing" || !state) return;
-  if (data.settings?.opponent === "online") return;
-  s.settings = {
-    opponent: data.settings?.opponent === "local" ? "local" : "ai",
-    difficulty: asDifficulty(data.settings?.difficulty ?? "normal"),
-    humanColor: data.settings?.humanColor === 2 ? 2 : 1,
-    rules: asRules(data.settings?.rules ?? state.rules),
-    capturesToWin: clampCapturesToWin(data.settings?.capturesToWin ?? state.capturesToWin),
+  if (!data || data.screen !== "playing" || !state) return null;
+  if (data.settings?.opponent === "online") return null;
+  if (state.moves.length === 0 || state.winner !== 0) {
+    clearLocalProgress(SLUG);
+    return null;
+  }
+  return {
+    screen: "playing",
+    settings: {
+      opponent: data.settings?.opponent === "local" ? "local" : "ai",
+      difficulty: asDifficulty(data.settings?.difficulty ?? "normal"),
+      humanColor: data.settings?.humanColor === 2 ? 2 : 1,
+      rules: asRules(data.settings?.rules ?? state.rules),
+      capturesToWin: clampCapturesToWin(data.settings?.capturesToWin ?? state.capturesToWin),
+    },
+    state,
   };
-  s.state = state;
+}
+
+export function resumeLocal(s: GomokuPlayState): void {
+  const data = loadUnfinishedProgress();
+  if (!data) {
+    emit(s);
+    return;
+  }
+  clearAi(s);
+  s.settings = data.settings;
   s.history = [];
+  s.state = data.state;
   s.phase = "play";
-  scheduleAi(s);
+  emit(s);
+}
+
+export function hydrate(s: GomokuPlayState): void {
+  const data = loadUnfinishedProgress();
+  if (data) s.settings = data.settings;
 }
 
 export function persist(s: GomokuPlayState): void {
-  if (s.scripting) return;
   if (s.roomCode || s.phase !== "play") return;
   if (s.settings.opponent === "online") return;
   if (s.state.moves.length === 0 || s.state.winner !== 0) {
