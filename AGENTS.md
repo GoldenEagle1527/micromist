@@ -78,7 +78,7 @@ docs/                Agent WebSocket 协议（中英分文件）
 
 `package.json` 里仍有 `phaser`，当前三款游戏都没有引用它。
 
-`wrangler.jsonc` 里还留着未再挂到公开路由的 `ExplosiveChessMcp` 绑定（历史 migration）。`/mcp` 与 `/mcp/*` 由 Worker 拦截并 404。
+MCP 代码与 `ExplosiveChessMcp` 绑定已删（migration `v3` `deleted_classes`）。Worker 不再拦截 `/mcp`。
 
 ## Agent 游玩（现状）
 
@@ -106,7 +106,6 @@ src/games/<slug>/play-room.ts     # 有联机才写：?room=、进房、入座�
 
 | 对象 | 路径 | 为什么还算上帝类 |
 | --- | --- | --- |
-| MCP session | `shared/explosive-chess/mcp-session.ts`（`ExplosiveChessMcpSession`） | 爆炸棋 MCP 协议+状态 |
 | 房间壳 | `worker/multiplayer/base-room.ts`（`GameRoom`） | 棋规已在 adapter；仍兼 HTTP mailbox、WS、入座、persist |
 | 传输客户端 | `src/multiplayer/OnlineRoomClient.ts` | WS + HTTP 回退 + 心跳，偏肥但仍是一条传输线 |
 | 对局壳 / 棋盘 | `src/platform/play/GameShell.tsx`、`grid-board.ts` | 大模块不是 class；拆游戏 session 时不要动 |

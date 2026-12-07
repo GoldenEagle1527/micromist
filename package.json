@@ -23,8 +23,6 @@
     "test:agent": "esbuild scripts/agent-platform-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/agent-platform-test.mjs --log-level=warning && node node_modules/.cache/agent-platform-test.mjs",
     "build:agent-clients": "node scripts/bundle-agent-clients.mjs",
     "test:agent-client": "node scripts/lib/bundle-node-test.mjs scripts/agent-client-test.ts node_modules/.cache/agent-client-test.mjs && node node_modules/.cache/agent-client-test.mjs",
-    "test:explosive-mcp": "esbuild scripts/explosive-chess-mcp-stdio.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/ec-mcp-stdio.mjs --log-level=warning && esbuild scripts/explosive-chess-mcp-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/ec-mcp-test.mjs --log-level=warning && node node_modules/.cache/ec-mcp-test.mjs",
-    "mcp:explosive-chess": "esbuild scripts/explosive-chess-mcp-stdio.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/ec-mcp-stdio.mjs --log-level=warning && node node_modules/.cache/ec-mcp-stdio.mjs",
     "test:room-presence": "esbuild scripts/game-room-presence-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/game-room-presence-test.mjs --log-level=warning && node node_modules/.cache/game-room-presence-test.mjs",
     "cf-typegen": "wrangler types --include-runtime false",
     "deploy:staging": "npm run build:agent-clients && npm run build -- --mode staging && node scripts/patch-staging-wrangler.mjs && wrangler deploy"

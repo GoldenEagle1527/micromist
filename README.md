@@ -31,7 +31,7 @@
 
 Workers Static Assets 的静态资源请求**免费且不计次数**。只提供 `index.html` / JS / CSS 的 SPA 路径不会跑 Worker。
 
-薄 Worker 在 `/ws`、`/ws/*` 以及爆炸棋 Agent 指南 `/agent-guide`、`/agent-guide/*` 上拦截（`run_worker_first`）。`/mcp` 与 `/mcp/*` 也会被拦截并返回 404：这个 host 不提供 MCP。这些调用计入 Workers Free 每日调用与 CPU 配额。指南必须由 Worker 返回正文，不能落到 SPA 壳。
+薄 Worker 在 `/ws`、`/ws/*` 以及 Agent 指南 `/agent-guide`、`/agent-guide/*` 上拦截（`run_worker_first`）。这些调用计入 Workers Free 每日调用与 CPU 配额。指南必须由 Worker 返回正文，不能落到 SPA 壳。
 
 Durable Objects 在免费计划可用，但创建时需使用 **`new_sqlite_classes`**。本仓库已按此配置；SQLite 仅作 DO 运行时后端（例如房间短暂持久化以防休眠丢状态），**不是**用户库或历史战绩库。空房间应休眠并回收。
 
@@ -82,12 +82,12 @@ src/                 React SPA（壳、首页、/play、i18n、主题）
 src/games/           各游戏客户端与 catalog
 worker/              Worker 入口与 GameRoom / 游戏 adapter
 shared/              可在 SPA 与 Worker 间共用的纯逻辑（按需）
-wrangler.jsonc       Static Assets + GAME_ROOM + 未挂载的 ExplosiveChessMcp 绑定 + sqlite migration
+wrangler.jsonc       Static Assets + GAME_ROOM + sqlite migration
 ```
 
 新增游戏（单机）：在 `catalog` 登记 → 实现玩法组件 → 在 `/play` 按 slug 挂载。进度优先写本机存储。
 
-新增联机：写 `worker/games/<slug>/adapter.ts` 并注册到共用 `GameRoom`，客户端接共享联机壳；勿为每个游戏新建 DO 绑定。`ExplosiveChessMcp` 留自早前的 migration，公开路由不再挂载它。
+新增联机：写 `worker/games/<slug>/adapter.ts` 并注册到共用 `GameRoom`，客户端接共享联机壳；勿为每个游戏新建 DO 绑定。
 
 ## 脚本
 
