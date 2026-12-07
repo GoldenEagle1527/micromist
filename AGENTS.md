@@ -1,6 +1,6 @@
 # AGENTS.md — micromist / 微渺
 
-给在本仓库改代码的 Cursor（或其他编程助手）用的交接说明：**这里只记现状和目录，不写必须遵守的规范。** 规范在 [`.cursor/rules/`](./.cursor/rules/)，按主题拆成规则；先对上对应规则再动手。面向玩家的简介见 [README.md](./README.md) 与 [README.en.md](./README.en.md)。
+给在本仓库改代码的 Cursor（或其他编程助手）用的交接说明：**这里只记现状和目录，不写必须遵守的规范。** 规范在 [`.cursor/rules/`](./.cursor/rules/)，按主题拆成规则；先对上对应规则再动手。**加入新游戏**走 [`.cursor/skills/add-game/SKILL.md`](./.cursor/skills/add-game/SKILL.md)（模板在同目录 `solo.md` / `online.md` / `agent.md`），不要先翻现有游戏源码。面向玩家的简介见 [README.md](./README.md) 与 [README.en.md](./README.en.md)。
 
 本文反映 **2026-11-21** 时仓库的实际情况。工作分支是 `staging`。正式站跟踪 `main`，已合入大厅壳、滑动色块联机与五子棋。
 
@@ -15,6 +15,7 @@
 | [grid-board.mdc](./.cursor/rules/grid-board.mdc) | 共用棋盘壳 |
 | [multiplayer.mdc](./.cursor/rules/multiplayer.mdc) | 联机房间、座位、adapter |
 | [agent-play.mdc](./.cursor/rules/agent-play.mdc) | Agent 入口、指南、观测 |
+| [add-game skill](./.cursor/skills/add-game/SKILL.md) | 加入新游戏：流程、文件清单、可粘贴模板 |
 
 ## 这是什么
 
