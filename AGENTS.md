@@ -106,11 +106,12 @@ src/games/<slug>/play-room.ts     # 有联机才写：?room=、进房、入座�
 
 **传输客户端（2026-12-07）**：`OnlineRoomClient` 是门面。URL / player id / dispatch / WS / HTTP / send / join 在 `src/multiplayer/client-*.ts`。表征测试：`npm run test:room-client`。
 
+**对局壳 / 棋盘（2026-12-07）**：`GameShell` 是门面。session 加载、昵称/确认/复制、菜单与房间视图在 `src/platform/play/shell-*.ts(x)`。`createGridBoard` 是门面；主题 / 绘制 / 视口 / 手势在 `grid-theme.ts`、`grid-paint.ts`、`grid-view.ts`、`grid-gestures.ts`，状态袋是 `grid-core.ts`。表征测试：`npm run test:play-shell` 与 `npm run test:grid-board`。棋盘 DOM / 观感仍由测试站验收。
+
 **下次会话继续拆（本轮不做）**：
 
 | 对象 | 路径 | 为什么还算上帝类 |
 | --- | --- | --- |
-| 对局壳 / 棋盘 | `src/platform/play/GameShell.tsx`、`grid-board.ts` | 大模块不是 class；拆游戏 session 时不要动 |
 | 各游戏 adapter | `worker/games/*/adapter.ts` | 工厂返回的大对象字面量，不是 class；可后拆闭包 |
 
 拆这些时同样：组合、不抽平台超类；先补表征测试再动。

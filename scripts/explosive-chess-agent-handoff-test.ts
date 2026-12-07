@@ -423,9 +423,16 @@ c.section("setup invite");
   c.check(!play.includes("invite:"), "session no longer declares an invite pane");
   c.check(!play.includes("promptInviteAgent"), "session no longer copies an agent prompt");
   c.check(!play.includes("AgentHandoff") && !play.includes("invite-agent"), "complex handoff UI stays removed");
-  const playShell = readFileSync("src/platform/play/GameShell.tsx", "utf8");
+  const playShell =
+    readFileSync("src/platform/play/GameShell.tsx", "utf8") +
+    readFileSync("src/platform/play/shell-views.tsx", "utf8") +
+    readFileSync("src/platform/play/shell-overlay.tsx", "utf8") +
+    readFileSync("src/platform/play/shell-logic.ts", "utf8");
   c.check(playShell.includes("snapshot.invite"), "shell renders the invite");
-  c.check(playShell.includes("snapshot.invite.line"), "shell shows the one sentence");
+  c.check(
+    playShell.includes("inviteButtonLabel") || playShell.includes("snapshot.invite.line"),
+    "shell shows the one sentence",
+  );
   c.check(!playShell.includes("<pre") && !playShell.includes("<textarea") && !playShell.includes("explosive-agent-prompt"), "prompt body is not shown");
   c.check(!playShell.includes("copyLabel") && !playShell.includes("agentInviteCopy"), "invite has no separate copy button label");
   c.check(playShell.includes("copyText"), "click copies the handoff prompt");
