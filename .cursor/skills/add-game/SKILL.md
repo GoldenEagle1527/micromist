@@ -80,10 +80,16 @@ src/games/<slug>/engine.ts
 src/games/<slug>/i18n.ts
 src/games/<slug>/board-cells.css
 src/games/<slug>/play-preview.ts
-src/games/<slug>/play.ts
-src/games/<slug>/progress.ts   # 有残局再写
-src/games/<slug>/scores.ts     # 有最佳/最近成绩再写
+src/games/<slug>/play.ts            # GameSession 门面
+src/games/<slug>/play-state.ts
+src/games/<slug>/play-chrome.ts     # snapshot
+src/games/<slug>/play-board.ts      # bindBoard
+src/games/<slug>/play-match.ts      # 本机 / persist
+src/games/<slug>/progress.ts        # 有残局再写
+src/games/<slug>/scores.ts          # 有最佳/最近成绩再写
 ```
+
+不要写成一个上帝类。样板是 `src/games/2048/play*.ts`。有联机再加 `play-room.ts`（见 [online.md](online.md)）。不要抽 `BaseGameSession`。
 
 棋盘接线固定这样写，不要发明别的：
 
