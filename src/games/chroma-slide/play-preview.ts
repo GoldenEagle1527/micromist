@@ -1,6 +1,7 @@
 import { roomIdForGame } from "../../../shared/multiplayer";
 import type { GamePreview } from "../../platform/play";
 import { chromaEn, chromaZh } from "./i18n";
+import { loadUnfinishedProgress, menuActions } from "./progress";
 
 /** Keep in sync with shared/chroma-slide/engine PRESETS labels only — not the puzzle runtime. */
 const PRESET_META = {
@@ -29,7 +30,8 @@ export const preview: GamePreview = (ctx) => {
       status: ch.roomConnecting,
     };
   }
-  const preset: PresetId = "easy";
+  const saved = loadUnfinishedProgress();
+  const preset: PresetId = saved?.preset ?? "easy";
   const p = PRESET_META[preset];
   return {
     phase: "menu",
@@ -49,7 +51,7 @@ export const preview: GamePreview = (ctx) => {
         },
       ],
     },
-    actions: [{ id: "start", label: ch.start, kind: "primary" }],
+    actions: menuActions(ch),
     records: {
       title: ch.historyTitle,
       empty: ch.emptyHistory,

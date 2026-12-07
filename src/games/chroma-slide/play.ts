@@ -8,7 +8,6 @@ import type {
 } from "../../platform/play";
 import { createGridBoard, type GridBoard, type GridCellPaint } from "../../platform/play/grid-board";
 import boardCss from "./board-cells.css?raw";
-import { clearLocalProgress, loadLocalProgress, saveLocalProgress } from "../local-persist";
 import {
   EMPTY,
   PRESETS,
@@ -23,6 +22,12 @@ import {
 } from "./engine";
 import { chromaEn, chromaZh, type ChromaDict } from "./i18n";
 import {
+  clearUnfinishedProgress,
+  loadUnfinishedProgress,
+  menuActions,
+  saveUnfinishedProgress,
+} from "./progress";
+import {
   OnlineRoomClient,
   getOrCreatePlayerIdForGame,
   type Phase,
@@ -33,12 +38,6 @@ import { playUrl, roomIdForGame } from "../../../shared/multiplayer";
 import type { ChromaPublicState } from "../../../shared/chroma-slide/observe";
 import { loadScores, recordWin, type ChromaRunRecord, type ChromaScores } from "./scores";
 import "./chroma-slide.css";
-
-type ChromaPersist = {
-  screen: "playing";
-  preset: PresetId;
-  puzzle: PuzzleState;
-};
 
 type You = { playerId: string; seat: Seat; name?: string };
 
@@ -186,6 +185,7 @@ class ChromaSession implements GameSession {
   }
 
   destroy(): void {
+    this.persist();
     this.leaveRoom(false);
     this.listeners.clear();
     this.destroyGrid();
@@ -197,7 +197,8 @@ class ChromaSession implements GameSession {
       return;
     }
     if (this.roomCode) return;
-    if (itemId === "start") this.startLocal();
+    if (itemId === "start" || itemId === "new-game") this.startLocal();
+    if (itemId === "resume") this.resumeLocal();
   }
 
   back(): void {
@@ -205,7 +206,7 @@ class ChromaSession implements GameSession {
       this.leaveRoom(true);
       return;
     }
-    this.goMenu(true);
+    this.goMenu(false);
   }
 
   setParam(id: string, value: string | number): void {
@@ -218,8 +219,12 @@ class ChromaSession implements GameSession {
 
   dispatch(action: GameAction): void {
     const id = action.type === "ui" && typeof action.id === "string" ? action.id : action.type;
-    if (id === "start") {
+    if (id === "start" || id === "new-game") {
       this.startLocal();
+      return;
+    }
+    if (id === "resume") {
+      this.resumeLocal();
       return;
     }
     if (id === "reshuffle") {
@@ -235,7 +240,7 @@ class ChromaSession implements GameSession {
       return;
     }
     if (id === "setup") {
-      this.goMenu(true);
+      this.goMenu(false);
       return;
     }
     if (id === "play-again") {
@@ -306,7 +311,7 @@ class ChromaSession implements GameSession {
             },
           ],
         },
-        actions: [{ id: "start", label: ch.start, kind: "primary" }],
+        actions: menuActions(ch),
         records: this.records(ch),
       };
     }
@@ -335,12 +340,6 @@ class ChromaSession implements GameSession {
           label: ch.adjustSettings,
           kind: "ghost",
           disabled: Boolean(this.dialog),
-          confirm: {
-            title: ch.confirmSetupTitle,
-            body: ch.confirmSetupBody,
-            ok: ch.confirmOk,
-            cancel: ch.confirmCancel,
-          },
         },
       ],
       dialog: this.dialog,
@@ -550,6 +549,7 @@ class ChromaSession implements GameSession {
       ...(durationMs != null ? { durationMs } : {}),
     });
     this.scores = scores;
+    clearUnfinishedProgress();
     const ch = dict(this.ctx.locale);
     this.dialog = {
       id: "win",
@@ -573,7 +573,24 @@ class ChromaSession implements GameSession {
     this.emit();
   }
 
+  private resumeLocal(): void {
+    const data = loadUnfinishedProgress();
+    if (!data) {
+      this.emit();
+      return;
+    }
+    this.preset = data.preset;
+    this.puzzle = data.puzzle;
+    this.hoverIndex = null;
+    this.dialog = undefined;
+    this.startedAt = data.startedAt;
+    this.recordedWin = false;
+    this.phase = "play";
+    this.emit();
+  }
+
   private goMenu(clearProgress: boolean): void {
+    if (!clearProgress) this.persist();
     this.phase = "menu";
     this.puzzle = null;
     this.hoverIndex = null;
@@ -581,46 +598,22 @@ class ChromaSession implements GameSession {
     this.startedAt = null;
     this.recordedWin = false;
     this.scores = loadScores();
-    if (clearProgress) clearLocalProgress(SLUG);
+    if (clearProgress) clearUnfinishedProgress();
     this.emit();
   }
 
   private hydrate(): void {
-    const data = loadLocalProgress<ChromaPersist>(SLUG);
-    if (!data || data.screen !== "playing" || !data.puzzle) return;
-    const pid = normalizePresetId(data.preset) ?? normalizePresetId(data.puzzle.preset) ?? "easy";
-    const expect = PRESETS[pid];
-    const pz = data.puzzle;
-    if (
-      pz.size !== expect.size ||
-      pz.colorCount !== expect.colorCount ||
-      pz.board.length !== expect.size * expect.size
-    ) {
-      return;
-    }
-    this.preset = pid;
-    this.puzzle = { ...pz, preset: pid };
-    this.recordedWin = isWon(this.puzzle);
-    if (this.recordedWin) {
-      const ch = dict(this.ctx.locale);
-      this.dialog = {
-        id: "win",
-        title: ch.winModalTitle,
-        body: ch.winMessage(this.puzzle.steps),
-        ok: ch.playAgain,
-        cancel: ch.confirmCancel,
-        actionId: "play-again",
-      };
-    }
-    this.phase = "play";
+    const data = loadUnfinishedProgress();
+    if (data) this.preset = data.preset;
   }
 
   private persist(): void {
     if (this.roomCode || this.phase !== "play" || !this.puzzle) return;
-    saveLocalProgress<ChromaPersist>(SLUG, {
+    saveUnfinishedProgress({
       screen: "playing",
       preset: this.preset,
       puzzle: this.puzzle,
+      startedAt: this.startedAt,
     });
   }
 

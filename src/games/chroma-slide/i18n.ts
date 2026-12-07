@@ -8,6 +8,8 @@ export type ChromaDict = {
   colors: string;
   presetBlurb: (size: number, colors: number, side: number) => string;
   start: string;
+  newGame: string;
+  continueGame: string;
   backSetup: string;
   stepsHud: string;
   playHint: string;
@@ -17,8 +19,8 @@ export type ChromaDict = {
   playAgain: string;
   confirmReshuffleTitle: string;
   confirmReshuffleBody: string;
-  confirmSetupTitle: string;
-  confirmSetupBody: string;
+  confirmNewTitle: string;
+  confirmNewBody: string;
   confirmCancel: string;
   confirmOk: string;
   boardAria: string;
@@ -93,6 +95,8 @@ export const chromaEn: ChromaDict = {
   presetBlurb: (size, colors, side) =>
     `${size}×${size} board · ${colors} colors · each forms a ${side}×${side} square`,
   start: "Start",
+  newGame: "New game",
+  continueGame: "Continue game",
   backSetup: "← Setup",
   stepsHud: "Steps",
   playHint:
@@ -103,8 +107,8 @@ export const chromaEn: ChromaDict = {
   playAgain: "Play again",
   confirmReshuffleTitle: "Shuffle again?",
   confirmReshuffleBody: "Steps reset to zero and the board is randomized.",
-  confirmSetupTitle: "Back to setup?",
-  confirmSetupBody: "Leave this puzzle and return to difficulty settings.",
+  confirmNewTitle: "Start a new game?",
+  confirmNewBody: "The current board will be discarded.",
   confirmCancel: "Cancel",
   confirmOk: "Confirm",
   boardAria: "Chroma Slide board",
@@ -164,18 +168,20 @@ export const chromaZh: ChromaDict = {
   presetBlurb: (size, colors, side) =>
     `${size}×${size} 棋盘 · ${colors} 种颜色 · 每种收成 ${side}×${side} 正方形`,
   start: "开始游戏",
+  newGame: "新游戏",
+  continueGame: "继续游戏",
   backSetup: "← 返回设置",
   stepsHud: "步数",
   playHint:
     "点击与空格同行或同列的色块，整段滑过去。目标：每种颜色收成一块正方形（空位可落在某个色块里）。",
   winMessage: (steps) => `完成！共用 ${steps} 步`,
   reshuffle: "洗牌",
-  adjustSettings: "设置",
+  adjustSettings: "返回",
   playAgain: "再来一局",
   confirmReshuffleTitle: "重新洗牌？",
   confirmReshuffleBody: "当前步数会清零，棋盘会重新随机摆放。",
-  confirmSetupTitle: "返回设置？",
-  confirmSetupBody: "将离开当前对局并回到难度选择。",
+  confirmNewTitle: "开始新一局？",
+  confirmNewBody: "当前棋盘会丢掉。",
   confirmCancel: "取消",
   confirmOk: "确定",
   boardAria: "滑动色块棋盘",
