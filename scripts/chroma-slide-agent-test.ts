@@ -250,7 +250,7 @@ c.section("guide");
   const body = await markdown!.text();
   c.check(body.includes("# This host") && body.includes("wss://play.example/ws/chroma-slide:<code>"), "english guide prepends this host");
   c.check(composeChromaAgentGuide("http://127.0.0.1:8787", "# Slide\n", "en").includes("ws://127.0.0.1:8787/ws/chroma-slide:<code>"), "local host uses ws");
-  const shell = readFileSync("worker/multiplayer/base-room.ts", "utf8");
+  const shell = readFileSync("worker/multiplayer/room-join.ts", "utf8");
   c.check(shell.includes("playSeats"), "a game can declare its own seats");
   const play = readFileSync("src/games/chroma-slide/play.ts", "utf8");
   c.check(!play.includes("invite:"), "chroma setup no longer copies an agent prompt");

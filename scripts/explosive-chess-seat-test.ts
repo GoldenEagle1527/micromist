@@ -95,18 +95,19 @@ c.section("claim_seat");
 
 c.section("room shell");
 {
-  const src = readFileSync("worker/multiplayer/base-room.ts", "utf8");
-  c.check(src.includes("explicitSeating"), "join can stay a spectator");
-  c.check(src.includes('msg.type === "claim_seat" || msg.type === "sit"'), "claim_seat and sit are the seat messages");
-  const join = src.slice(src.indexOf("private handleJoin"), src.indexOf("private canConfigure"));
+  const join = readFileSync("worker/multiplayer/room-join.ts", "utf8");
+  const wire = readFileSync("worker/multiplayer/room-wire.ts", "utf8");
+  c.check(join.includes("explicitSeating"), "join can stay a spectator");
+  c.check(wire.includes('type === "claim_seat" || type === "sit"'), "claim_seat and sit are the seat messages");
   c.check(join.includes("if (existing)"), "the same playerId is reclaimed before a new seat is chosen");
   c.check(!join.includes("isSeatedSeat(existing.seat)"), "reconnect reclaims spectator as well as red and blue");
   c.check(join.includes('seat: "spectator"'), "a new id joins as spectator when the game asks for explicit seating");
   const adapter = readFileSync("worker/games/explosive-chess/adapter.ts", "utf8");
   c.check(adapter.includes("explicitSeating: true"), "explosive-chess opts into explicit seating");
   c.check(adapter.includes('p.seat === "red"') && adapter.includes('p.seat === "blue"'), "the match waits for both colors");
-  c.check(src.includes("canConfig: this.hostId === player.playerId"), "seated canConfig follows hostId, not the color");
-  c.check(src.includes("canConfig: this.hostId === playerId"), "welcome canConfig follows hostId");
+  c.check(join.includes("canConfig: room.hostId === player.playerId"), "seated canConfig follows hostId, not the color");
+  const io = readFileSync("worker/multiplayer/room-io.ts", "utf8");
+  c.check(io.includes("canConfig: room.hostId === playerId"), "welcome canConfig follows hostId");
   c.check(adapter.includes("canConfig: host.hostId === player.playerId"), "observation canConfig follows hostId");
   c.check(adapter.includes("reusedRoom"), "joined reports when create_room attached to an existing room");
 }
