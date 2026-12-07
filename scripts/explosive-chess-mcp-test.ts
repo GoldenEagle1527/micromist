@@ -30,12 +30,21 @@ c.section("limits");
   c.check(explosiveChessMcpTools.map((tool) => tool.name).join() === "create_room,join_room,set_config,wait_for_turn,take_turn,get_state", "tool list");
   const sources = [
     "shared/explosive-chess/mcp-session.ts",
+    "shared/explosive-chess/mcp-session-state.ts",
+    "shared/explosive-chess/mcp-session-parse.ts",
+    "shared/explosive-chess/mcp-session-socket.ts",
+    "shared/explosive-chess/mcp-session-apply.ts",
+    "shared/explosive-chess/mcp-session-tools.ts",
     "shared/explosive-chess/mcp-rpc.ts",
     "worker/explosive-chess-mcp.ts",
     "scripts/explosive-chess-mcp-stdio.ts",
   ].map((file) => readFileSync(file, "utf8")).join("\n");
   c.check(!sources.includes("minimax") && !sources.includes("legalActions[0]") && !sources.includes("Math.random"), "facade does not search or pick a cell");
   c.check(sources.includes("kind") && sources.includes('"agent"'), "facade joins as kind agent");
+  const facade = readFileSync("shared/explosive-chess/mcp-session.ts", "utf8");
+  c.check(!facade.includes("case \"your_turn\"") && !facade.includes("type: \"join\""), "mcp-session.ts is a forwarding facade");
+  c.check(readFileSync("shared/explosive-chess/mcp-session-apply.ts", "utf8").includes("case \"your_turn\""), "wire apply lives in mcp-session-apply");
+  c.check(readFileSync("shared/explosive-chess/mcp-session-tools.ts", "utf8").includes("kind: \"agent\""), "join as agent lives in mcp-session-tools");
 }
 
 class FakeSocket implements RoomSocket {
