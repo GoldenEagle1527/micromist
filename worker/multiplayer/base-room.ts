@@ -10,7 +10,7 @@ import { parseRoomId } from "../../shared/multiplayer";
 import type { RoomHost } from "./adapter";
 import { overlayLiveSockets } from "./presence";
 import { getGameAdapterFactory } from "./registry";
-import { emptyAttachment, emptyRoomCore, type RoomHooks } from "./room-core";
+import { emptyAttachment, emptyRoomCore, type RoomCore, type RoomHooks } from "./room-core";
 import { handleRoomHttp, applyRoomName, sweepHttpStale } from "./room-http";
 import { broadcast, broadcastRoom, send } from "./room-io";
 import { refreshAttachmentSeat, requireJoined, seatedPlayers } from "./room-join";
