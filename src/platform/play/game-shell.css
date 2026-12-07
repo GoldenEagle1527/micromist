@@ -273,7 +273,7 @@
 }
 
 .game-shell-seats,
-.game-shell-records-group ul {
+.game-shell-records-slots {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -297,13 +297,58 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
-.game-shell-records-group,
+.game-shell-records-group {
+  margin-top: 0.55rem;
+}
+
 .game-shell-seats li,
-.game-shell-records-group li {
+.game-shell-records-slot {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 0.6rem;
   align-items: baseline;
+}
+
+.game-shell-records-slots.is-numbered {
+  counter-reset: records-slot;
+}
+
+.game-shell-records-slot {
+  min-height: 1.55rem;
+  padding: 0.2rem 0.5rem 0.2rem 0.45rem;
+  border-radius: var(--md-sys-shape-corner-xs);
+}
+
+.game-shell-records-slots.is-numbered .game-shell-records-slot {
+  counter-increment: records-slot;
+}
+
+.game-shell-records-slots.is-numbered .game-shell-records-slot::before {
+  content: counter(records-slot);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  min-width: 1.15rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.game-shell-records-slot.is-best {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--md-sys-color-primary);
+}
+
+.game-shell-records-slot.is-empty {
+  opacity: 0.42;
+}
+
+.game-shell-records-slot.is-empty.is-best {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 6%, transparent);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
+}
+
+.game-shell-records-mark {
+  font-size: 0.8rem;
+  color: var(--md-sys-color-primary);
+  line-height: 1;
 }
 
 .game-shell-badge {

@@ -65,12 +65,20 @@ export type RecordRow = {
   title: string;
   meta?: string;
   badge?: string;
+  /** This row is the best run (best slot, or a recent slot that matches it). */
+  best?: boolean;
 };
 
 export type RecordsPane = {
   title: string;
-  empty: string;
-  groups: { id: string; label: string; rows: RecordRow[] }[];
+  bestLabel: string;
+  recentLabel: string;
+  /** Unfilled slot copy. Default em dash. */
+  emptySlot?: string;
+  /** Always-visible recent slots. Default 10. */
+  recentSlots?: number;
+  best: RecordRow | null;
+  recent: RecordRow[];
 };
 
 export type SeatChip = {

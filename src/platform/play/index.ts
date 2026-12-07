@@ -16,6 +16,7 @@ export type {
   PlayMatchSide,
   RoomRuleLine,
   RoomSpectator,
+  RecordRow,
   RecordsPane,
   RoomPane,
   RoomRoster,

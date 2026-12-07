@@ -17,6 +17,7 @@ import type {
   GameSession,
   GameSnapshot,
   ParamField,
+  RecordRow,
   RecordsPane,
   RoomPane,
   SessionContext,
@@ -195,30 +196,66 @@ function RoomView({
   );
 }
 
+const DEFAULT_RECENT_SLOTS = 10;
+const DEFAULT_EMPTY_SLOT = "—";
+
+function RecordSlot({
+  row,
+  empty,
+  markBest,
+}: {
+  row: RecordRow | null;
+  empty: string;
+  markBest: boolean;
+}) {
+  const filled = row != null;
+  const best = markBest || row?.best === true;
+  return (
+    <li className={`game-shell-records-slot${best ? " is-best" : ""}${filled ? "" : " is-empty"}`}>
+      {best ? (
+        <span className="game-shell-records-mark" aria-hidden="true">
+          ★
+        </span>
+      ) : null}
+      {filled ? (
+        <>
+          {row.badge ? <span className="game-shell-badge">{row.badge}</span> : null}
+          <span>{row.title}</span>
+          {row.meta ? <span className="hint">{row.meta}</span> : null}
+        </>
+      ) : (
+        <span className="hint">{empty}</span>
+      )}
+    </li>
+  );
+}
+
 function RecordsView({ records }: { records: RecordsPane }) {
+  const empty = records.emptySlot ?? DEFAULT_EMPTY_SLOT;
+  const slots = records.recentSlots ?? DEFAULT_RECENT_SLOTS;
+  const recent = Array.from({ length: slots }, (_, index) => records.recent[index] ?? null);
   return (
     <section className="game-shell-records" aria-label={records.title}>
       <h3>{records.title}</h3>
-      {records.groups.every((group) => group.rows.length === 0) ? (
-        <p className="hint">{records.empty}</p>
-      ) : (
-        records.groups.map((group) =>
-          group.rows.length === 0 ? null : (
-            <div key={group.id} className="game-shell-records-group">
-              <p className="game-shell-records-label">{group.label}</p>
-              <ul>
-                {group.rows.map((row) => (
-                  <li key={row.id}>
-                    {row.badge ? <span className="game-shell-badge">{row.badge}</span> : null}
-                    <span>{row.title}</span>
-                    {row.meta ? <span className="hint">{row.meta}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ),
-        )
-      )}
+      <div className="game-shell-records-group is-best-group">
+        <p className="game-shell-records-label">{records.bestLabel}</p>
+        <ol className="game-shell-records-slots">
+          <RecordSlot row={records.best} empty={empty} markBest />
+        </ol>
+      </div>
+      <div className="game-shell-records-group">
+        <p className="game-shell-records-label">{records.recentLabel}</p>
+        <ol className="game-shell-records-slots is-numbered">
+          {recent.map((row, index) => (
+            <RecordSlot
+              key={row?.id ?? `empty-${index}`}
+              row={row}
+              empty={empty}
+              markBest={row?.best === true}
+            />
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
