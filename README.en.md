@@ -31,7 +31,7 @@ The client also ships light i18n (one language at a time) and light / dark / sys
 
 Workers Static Assets requests are **free and unlimited**. SPA routes that only serve `index.html` / JS / CSS do not invoke the Worker.
 
-The thin Worker handles `/ws`, `/ws/*`, and the explosive-chess Agent Guide at `/agent-guide` and `/agent-guide/*` (`run_worker_first`). `/mcp` and `/mcp/*` are intercepted and return 404: this host does not serve an MCP server. Those invocations count toward Workers Free daily request and CPU limits. The guide must be the Worker body, not the SPA shell.
+The thin Worker handles `/ws`, `/ws/*`, and the Agent Guide at `/agent-guide` and `/agent-guide/*` (`run_worker_first`). Those invocations count toward Workers Free daily request and CPU limits. The guide must be the Worker body, not the SPA shell.
 
 Durable Objects are available on the free plan when created with **`new_sqlite_classes`**. This repo already does that. SQLite is only the DO runtime backend (e.g. short-lived room persistence across hibernation), **not** a user or history store. Empty rooms should hibernate and recycle.
 

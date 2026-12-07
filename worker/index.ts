@@ -38,20 +38,6 @@ export default {
       if (guide) return guide;
     }
 
-    // Old MCP URLs must not fall through to the SPA shell.
-    if (url.pathname === "/mcp" || url.pathname.startsWith("/mcp/")) {
-      return new Response(
-        "No MCP server on this host.\nAgents use the official local client linked from /agent-guide.\n",
-        {
-          status: 404,
-          headers: {
-            "content-type": "text/plain; charset=utf-8",
-            "cache-control": "no-store",
-          },
-        },
-      );
-    }
-
     const wsSegment = wsPathSegment(url.pathname);
 
     if (wsSegment !== undefined) {

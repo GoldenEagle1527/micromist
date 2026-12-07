@@ -78,7 +78,7 @@ docs/                Agent WebSocket 协议（中英分文件）
 
 `package.json` 里仍有 `phaser`，当前三款游戏都没有引用它。
 
-`/mcp` 与 `/mcp/*` 由 Worker 拦截并 404。MCP 代码与 `ExplosiveChessMcp` 绑定已删（migration `v3` `deleted_classes`）。
+MCP 代码与 `ExplosiveChessMcp` 绑定已删（migration `v3` `deleted_classes`）。Worker 不再拦截 `/mcp`。
 
 ## Agent 游玩（现状）
 

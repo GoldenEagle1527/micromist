@@ -19,9 +19,7 @@
       "/room",
       "/room/*",
       "/agent-guide",
-      "/agent-guide/*",
-      "/mcp",
-      "/mcp/*"
+      "/agent-guide/*"
     ]
   },
   "durable_objects": {
