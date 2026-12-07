@@ -26,6 +26,8 @@
     "test:room-presence": "esbuild scripts/game-room-presence-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/game-room-presence-test.mjs --log-level=warning && node node_modules/.cache/game-room-presence-test.mjs",
     "test:room-shell": "esbuild scripts/game-room-shell-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/game-room-shell-test.mjs --log-level=warning && node node_modules/.cache/game-room-shell-test.mjs",
     "test:room-client": "esbuild scripts/online-room-client-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/online-room-client-test.mjs --log-level=warning && node node_modules/.cache/online-room-client-test.mjs",
+    "test:play-shell": "esbuild scripts/play-shell-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/play-shell-test.mjs --log-level=warning && node node_modules/.cache/play-shell-test.mjs",
+    "test:grid-board": "esbuild scripts/grid-board-test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/grid-board-test.mjs --log-level=warning && node node_modules/.cache/grid-board-test.mjs",
     "cf-typegen": "wrangler types --include-runtime false",
     "deploy:staging": "npm run build:agent-clients && npm run build -- --mode staging && node scripts/patch-staging-wrangler.mjs && wrangler deploy"
   },
