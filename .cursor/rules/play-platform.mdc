@@ -6,6 +6,8 @@ alwaysApply: false
 
 # 对局壳与新增游戏
 
+加入新游戏的逐步模板：[`.cursor/skills/add-game/SKILL.md`](../skills/add-game/SKILL.md)。先按 skill 做，不要先翻现有游戏。
+
 不要在 `PlayPage` 或 `GameShell` 里为某一款游戏写特殊分支。壳不按 slug 分支。
 
 - 新增游戏：在 `src/games/catalog.ts` 登记 `preview` / `loadPlay`，并在 `src/games/<slug>/play.ts` 实现 `GameSession`。
